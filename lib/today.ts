@@ -1,5 +1,6 @@
 import { formatClock, shiftISO, shanghaiHour, shanghaiMonth, todayISO } from "./dates";
-import { getAccount, getSettings, listCities, listEvents, listSpecimens } from "./db";
+import { requireUser } from "./auth";
+import { getSettings, listCities, listEvents, listSpecimens } from "./db";
 import { buildCards, explainWeather, type Card } from "./rules";
 import type { Account, CareEvent, City, DayForecast, Settings, Specimen } from "./types";
 import { loadWeather } from "./weather";
@@ -19,7 +20,13 @@ export type TodayBoard = {
 };
 
 export async function loadToday(): Promise<TodayBoard> {
-  const [account, cities, settings, specimens, events] = await Promise.all([getAccount(), listCities(), getSettings(), listSpecimens(), listEvents()]);
+  const account = await requireUser();
+  const [cities, settings, specimens, events] = await Promise.all([
+    listCities(account.id),
+    getSettings(account.id),
+    listSpecimens(account.id),
+    listEvents(account.id),
+  ]);
   const now = new Date();
   const today = todayISO(now);
   const month = shanghaiMonth(now);

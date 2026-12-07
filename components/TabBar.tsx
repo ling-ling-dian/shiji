@@ -13,6 +13,7 @@ const tabs = [
 
 export function TabBar() {
   const path = usePathname();
+  if (path === "/login" || path === "/register") return null;
   return (
     <div className="dock">
       <nav className="tabbar" aria-label="页面">

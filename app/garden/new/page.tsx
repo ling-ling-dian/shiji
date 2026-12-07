@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Banner } from "@/components/Banner";
 import { listSpecies } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
 
 export default async function NewSpecimenPage({ searchParams }: { searchParams: Promise<{ error?: string; species?: string }> }) {
   const query = await searchParams;
+  await requireUser();
   const species = await listSpecies();
   const selected = species.some((item) => item.id === query.species) ? query.species : species[0]?.id;
   return (

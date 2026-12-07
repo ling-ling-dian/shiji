@@ -5,6 +5,7 @@ import { CareCard } from "@/components/CareCard";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { Symptoms } from "@/components/Symptoms";
 import { getSpecimen, listEventsFor, listNotes } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
 import { difficultyLabel, eventLabel, lightLabel, locationLabel, potLabel, pourText, tightnessLabel } from "@/lib/labels";
 import { photoFile } from "@/lib/photos";
 import { loadToday } from "@/lib/today";
@@ -18,7 +19,8 @@ export default async function SpecimenPage({
 }) {
   const { id } = await params;
   const query = await searchParams;
-  const specimen = await getSpecimen(id);
+  const account = await requireUser();
+  const specimen = await getSpecimen(id, account.id);
   if (!specimen) notFound();
   const [board, history, notes] = await Promise.all([loadToday(), listEventsFor(id), listNotes(id)]);
   const cards = board.cards.filter((card) => card.specimenId === id);

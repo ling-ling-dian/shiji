@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlantPhoto } from "@/components/PlantPhoto";
 import { getSpecies } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
 import { photoFile } from "@/lib/photos";
 
 export default async function SpeciesPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  await requireUser();
   const species = await getSpecies(id);
   if (!species) notFound();
   const rows = [

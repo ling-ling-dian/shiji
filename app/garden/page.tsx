@@ -4,12 +4,14 @@ import { PlantPhoto } from "@/components/PlantPhoto";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { shanghaiMonth } from "@/lib/dates";
 import { listSpecimens } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
 import { locationLabel } from "@/lib/labels";
 import { intervalFor } from "@/lib/rules";
 
 export default async function GardenPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
-  const specimens = await listSpecimens();
+  const account = await requireUser();
+  const specimens = await listSpecimens(account.id);
   const month = shanghaiMonth();
   return (
     <main>

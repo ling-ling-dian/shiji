@@ -15,7 +15,15 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const week = weekOf(todayISO());
   return (
     <main className="almanac">
-      <p className="account-line">账号 · {board.account.name}</p>
+      <div className="account-line">
+        账号 · {board.account.name}
+        <form action="/api/session" method="post">
+          <input type="hidden" name="intent" value="logout" />
+          <button className="quiet" type="submit">
+            退出
+          </button>
+        </form>
+      </div>
       <Banner code={error} />
       <section className="pass">
         <div className="pass-map">

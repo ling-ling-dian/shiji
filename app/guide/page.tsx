@@ -2,13 +2,15 @@ import Link from "next/link";
 import { Banner } from "@/components/Banner";
 import { PlantPhoto } from "@/components/PlantPhoto";
 import { listSpecies, listWishlist } from "@/lib/db";
+import { requireUser } from "@/lib/auth";
 import { difficultyLabel, lightLabel } from "@/lib/labels";
 import { photoFile } from "@/lib/photos";
 import type { Difficulty, LightLevel } from "@/lib/types";
 
 export default async function GuidePage({ searchParams }: { searchParams: Promise<{ error?: string; light?: string; care?: string; pet?: string }> }) {
   const query = await searchParams;
-  const [species, wishes] = await Promise.all([listSpecies(), listWishlist()]);
+  const account = await requireUser();
+  const [species, wishes] = await Promise.all([listSpecies(), listWishlist(account.id)]);
   const light = isLight(query.light) ? query.light : "";
   const care = isCare(query.care) ? query.care : "";
   const pet = query.pet === "1";

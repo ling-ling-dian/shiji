@@ -1,7 +1,9 @@
 import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
 import { addWish, getSpecies, removeWish } from "@/lib/db";
 
 export async function POST(request: Request) {
+  const account = await requireUser();
   const form = await request.formData();
   const speciesId = String(form.get("speciesId") || "");
   const intent = String(form.get("intent") || "add");
@@ -9,8 +11,8 @@ export async function POST(request: Request) {
   try {
     const species = await getSpecies(speciesId);
     if (species) {
-      if (intent === "remove") await removeWish(speciesId);
-      else await addWish(speciesId);
+      if (intent === "remove") await removeWish(account.id, speciesId);
+      else await addWish(account.id, speciesId);
       saved = true;
     }
   } catch {

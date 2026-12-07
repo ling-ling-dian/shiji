@@ -118,6 +118,7 @@ for (const item of species) {
 }
 
 await ensureAccount(server);
+await ensureLogin(server);
 await server.end();
 console.log(`shiji ready, ${species.length} species`);
 
@@ -146,5 +147,39 @@ async function ensureAccount(server) {
     await server.query("DROP TABLE settings");
   } catch {
     return;
+  }
+}
+
+async function ensureLogin(server) {
+  const hasColumn = async (table, column) => {
+    const [found] = await server.query(
+      "SELECT COUNT(*) AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?",
+      [table, column],
+    );
+    return Number(found[0].n) > 0;
+  };
+  if (!(await hasColumn("accounts", "password_hash"))) {
+    await server.query("ALTER TABLE accounts ADD COLUMN password_hash VARCHAR(128) NULL");
+  }
+  try {
+    await server.query("ALTER TABLE accounts ADD UNIQUE KEY uniq_account_name (name)");
+  } catch (error) {
+    if (error?.errno !== 1061 && error?.errno !== 1062) throw error;
+  }
+  if (!(await hasColumn("specimens", "account_id"))) {
+    await server.query("ALTER TABLE specimens ADD COLUMN account_id TINYINT NOT NULL DEFAULT 1");
+    await server.query("ALTER TABLE specimens ADD CONSTRAINT fk_specimen_account FOREIGN KEY (account_id) REFERENCES accounts (id)");
+  }
+  if (!(await hasColumn("wishlist", "account_id"))) {
+    await server.query("ALTER TABLE wishlist ADD COLUMN account_id TINYINT NOT NULL DEFAULT 1");
+  }
+  const [wishKey] = await server.query(
+    "SELECT COUNT(*) AS n FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'wishlist' AND CONSTRAINT_NAME = 'PRIMARY' AND COLUMN_NAME = 'account_id'",
+  );
+  if (Number(wishKey[0].n) === 0) {
+    await server.query("ALTER TABLE wishlist DROP FOREIGN KEY fk_wish_species");
+    await server.query("ALTER TABLE wishlist DROP PRIMARY KEY, ADD PRIMARY KEY (account_id, species_id)");
+    await server.query("ALTER TABLE wishlist ADD CONSTRAINT fk_wish_species FOREIGN KEY (species_id) REFERENCES species (id)");
+    await server.query("ALTER TABLE wishlist ADD CONSTRAINT fk_wish_account FOREIGN KEY (account_id) REFERENCES accounts (id)");
   }
 }

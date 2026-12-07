@@ -623,7 +623,15 @@ main.almanac {
 }
 .pass-actions form { display: flex; gap: 6px; margin: 0; }
 .pass-actions input { width: 96px; padding: 10px 12px; border-radius: 999px; background: #fff; }
-.account-line { margin: 0 2px 10px; color: var(--muted); font-size: 13px; }
+.account-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 2px 10px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.account-line form { margin: 0; }
 .city-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .city-picks form { margin: 0; }
 main.almanac .city-picks button {

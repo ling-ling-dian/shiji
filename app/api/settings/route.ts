@@ -1,12 +1,14 @@
 import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
 import { saveSettings, selectCity } from "@/lib/db";
 import { geocode } from "@/lib/weather";
 
 export async function POST(request: Request) {
+  const account = await requireUser();
   const form = await request.formData();
   const intent = String(form.get("intent") || "add");
   if (intent === "select") {
-    await selectCity(String(form.get("id") || ""));
+    await selectCity(account.id, String(form.get("id") || ""));
     redirect("/season");
   }
   const city = String(form.get("city") || "").trim();
@@ -19,7 +21,7 @@ export async function POST(request: Request) {
   }
   if (!point) redirect("/season?error=city");
   try {
-    await saveSettings(city, point.latitude, point.longitude);
+    await saveSettings(account.id, city, point.latitude, point.longitude);
   } catch {
     redirect("/season?error=save");
   }

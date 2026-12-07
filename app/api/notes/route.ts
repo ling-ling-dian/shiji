@@ -1,8 +1,10 @@
 import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
 import { addNote, getSpecimen } from "@/lib/db";
 import { saveUpload } from "@/lib/files";
 
 export async function POST(request: Request) {
+  const account = await requireUser();
   const form = await request.formData();
   const specimenId = String(form.get("specimenId") || "");
   const body = String(form.get("body") || "").trim();
@@ -16,7 +18,7 @@ export async function POST(request: Request) {
   }
   let saved = false;
   try {
-    const specimen = await getSpecimen(specimenId);
+    const specimen = await getSpecimen(specimenId, account.id);
     if (specimen) {
       await addNote(specimenId, body, photo);
       saved = true;

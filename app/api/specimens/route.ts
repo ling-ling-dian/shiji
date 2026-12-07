@@ -1,15 +1,17 @@
 import { redirect } from "next/navigation";
+import { requireUser } from "@/lib/auth";
 import { addSpecimen, deleteSpecimen, getSpecies, updateSpecimen } from "@/lib/db";
 import { isLightLevel, isLocation, isPot, isTightness } from "@/lib/types";
 
 export async function POST(request: Request) {
+  const account = await requireUser();
   const form = await request.formData();
   const intent = String(form.get("intent") || "create");
   if (intent === "delete") {
     const id = String(form.get("id") || "");
     let removed = false;
     try {
-      await deleteSpecimen(id);
+      await deleteSpecimen(id, account.id);
       removed = true;
     } catch {
       removed = false;
@@ -30,7 +32,7 @@ export async function POST(request: Request) {
     const id = String(form.get("id") || "");
     let saved = false;
     try {
-      await updateSpecimen({ id, location: locationValue, tightness: tightnessValue, pot: potValue, spotLight: lightValue, room });
+      await updateSpecimen({ id, location: locationValue, tightness: tightnessValue, pot: potValue, spotLight: lightValue, room, accountId: account.id });
       saved = true;
     } catch {
       saved = false;
@@ -54,6 +56,7 @@ export async function POST(request: Request) {
         pot: species.kind === "fish" ? "medium" : potValue,
         spotLight: lightValue,
         room,
+        accountId: account.id,
       });
       created = true;
     }

@@ -1,6 +1,15 @@
 CREATE TABLE IF NOT EXISTS accounts (
   id TINYINT PRIMARY KEY,
-  name VARCHAR(32) NOT NULL
+  name VARCHAR(32) NOT NULL,
+  password_hash VARCHAR(128) NULL,
+  UNIQUE KEY uniq_account_name (name)
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+  token CHAR(32) PRIMARY KEY,
+  account_id TINYINT NOT NULL,
+  created_at DATETIME NOT NULL,
+  CONSTRAINT fk_session_account FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS cities (
@@ -54,8 +63,10 @@ CREATE TABLE IF NOT EXISTS specimens (
   spot_light ENUM('bright', 'medium', 'shade') NOT NULL DEFAULT 'medium',
   room VARCHAR(24) NOT NULL DEFAULT '',
   photo VARCHAR(80) NULL,
+  account_id TINYINT NOT NULL,
   created_at DATETIME NOT NULL,
-  CONSTRAINT fk_specimen_species FOREIGN KEY (species_id) REFERENCES species (id)
+  CONSTRAINT fk_specimen_species FOREIGN KEY (species_id) REFERENCES species (id),
+  CONSTRAINT fk_specimen_account FOREIGN KEY (account_id) REFERENCES accounts (id)
 );
 
 CREATE TABLE IF NOT EXISTS care_events (
@@ -80,8 +91,11 @@ CREATE TABLE IF NOT EXISTS notes (
 );
 
 CREATE TABLE IF NOT EXISTS wishlist (
-  species_id VARCHAR(32) PRIMARY KEY,
+  account_id TINYINT NOT NULL,
+  species_id VARCHAR(32) NOT NULL,
   created_at DATETIME NOT NULL,
+  PRIMARY KEY (account_id, species_id),
+  CONSTRAINT fk_wish_account FOREIGN KEY (account_id) REFERENCES accounts (id),
   CONSTRAINT fk_wish_species FOREIGN KEY (species_id) REFERENCES species (id)
 );
 
