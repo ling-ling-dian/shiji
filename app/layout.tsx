@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f4ee",
+  themeColor: "#f3faf4",
 };
 
 export const dynamic = "force-dynamic";

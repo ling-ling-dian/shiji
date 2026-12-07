@@ -21,8 +21,8 @@ export async function POST(request: Request) {
   const speciesId = String(form.get("speciesId") || "");
   const locationValue = String(form.get("location") || "");
   const tightnessValue = String(form.get("tightness") || "");
-  if (!nickname || [...nickname].length > 20) redirect("/garden?error=name");
-  if (!isLocation(locationValue) || !isTightness(tightnessValue)) redirect("/garden?error=form");
+  if (!nickname || [...nickname].length > 20) redirect("/garden/new?error=name");
+  if (!isLocation(locationValue) || !isTightness(tightnessValue)) redirect("/garden/new?error=form");
 
   let created = false;
   try {
@@ -39,5 +39,5 @@ export async function POST(request: Request) {
   } catch {
     created = false;
   }
-  redirect(created ? "/garden" : "/garden?error=form");
+  redirect(created ? "/garden" : "/garden/new?error=form");
 }

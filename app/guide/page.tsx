@@ -1,22 +1,28 @@
 import Link from "next/link";
+import { PlantPhoto } from "@/components/PlantPhoto";
 import { listSpecies } from "@/lib/db";
+import { photoFile } from "@/lib/photos";
 
 export default async function GuidePage() {
   const species = await listSpecies();
   return (
     <main>
-      <header className="page-head">
-        <h1>图鉴</h1>
-        <p>每种一张固定的卡片。数字用来排提醒，不是诊断。</p>
-      </header>
-      <div className="list">
-        {species.map((item) => (
-          <Link className="row" key={item.id} href={`/guide/${item.id}`}>
+      <p className="hello">图鉴</p>
+      <h1>
+        先认识
+        <br />
+        <span>它们</span>
+      </h1>
+      <p className="lead">数字用来排提醒，不是诊断。</p>
+      {species.map((item) => (
+        <Link className="guide-row" key={item.id} href={`/guide/${item.id}`}>
+          <PlantPhoto name={photoFile(item.id)} />
+          <span>
             <strong>{item.name}</strong>
-            <p className="meta">{item.summary}</p>
-          </Link>
-        ))}
-      </div>
+            <span className="meta">{item.summary}</span>
+          </span>
+        </Link>
+      ))}
     </main>
   );
 }

@@ -8,35 +8,31 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const guide = seasonGuide(board.month);
   return (
     <main>
-      <header className="page-head">
-        <h1>{guide.title}</h1>
-        <p>时令改间隔。风雨只改阳台和露天。</p>
-      </header>
+      <p className="hello">时令</p>
+      <h1>
+        现在是
+        <br />
+        <span>{guide.title}</span>
+      </h1>
+      <p className="lead">季节改间隔。风雨只改阳台和露天。</p>
       <Banner code={error} />
-      <section className="panel">
+      <ul className="chips">
         {guide.lines.map((line) => (
-          <p key={line} className="hint">
-            {line}
-          </p>
+          <li key={line}>{line}</li>
         ))}
-      </section>
-      <section className="panel">
-        <h2>今天为什么这样排</h2>
         {board.explanations.map((line) => (
-          <p key={line} className="hint">
-            {line}
-          </p>
+          <li key={line}>{line}</li>
         ))}
-        <p className="updated">{board.weatherNote}</p>
-      </section>
+      </ul>
+      <p className="updated">{board.weatherNote}</p>
       <form className="panel" action="/api/settings" method="post">
         <h2>城市</h2>
-        <p className="hint">现在是 {board.settings.city}。天气按这个地方取。</p>
+        <p className="hint">现在按{board.settings.city}取天气。</p>
         <label htmlFor="city">换成</label>
         <input id="city" name="city" defaultValue={board.settings.city} maxLength={32} required />
-        <div className="actions">
-          <button type="submit">保存城市</button>
-        </div>
+        <button className="button wide" type="submit">
+          保存城市
+        </button>
       </form>
     </main>
   );
