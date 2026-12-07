@@ -5,7 +5,7 @@ import { todayISO } from "@/lib/dates";
 import { weatherLabel } from "@/lib/labels";
 import { careProgress, type Card } from "@/lib/rules";
 import { loadToday } from "@/lib/today";
-import type { DayForecast, Location, Specimen } from "@/lib/types";
+import type { Location, Specimen } from "@/lib/types";
 
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ error?: string; spot?: string }> }) {
   const query = await searchParams;
@@ -15,24 +15,23 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const heat = Boolean(weather && weather.tempMax >= 35);
   const today = todayISO();
   const visible = board.specimens.filter((item) => matchesSpot(item.location, spot));
+  const [, month, day] = today.split("-");
+  const weekday = new Intl.DateTimeFormat("zh-CN", { weekday: "long", timeZone: "Asia/Shanghai" }).format(new Date(`${today}T12:00:00+08:00`));
   return (
-    <main>
-      <header className="topbar">
-        <p className="eyebrow">莳记 · {board.settings.city}</p>
-        <div className="weather-orb">
-          <strong>{weather ? weatherLabel(weather.code) : "—"}</strong>
-          {weather ? (
-            <span>
-              {Math.round(weather.tempMin)}° / {Math.round(weather.tempMax)}°
-            </span>
-          ) : null}
-        </div>
+    <main className="day">
+      <header className="day-open">
+        <p className="day-when">
+          {Number(month)}月{Number(day)}日 · {weekday} · {board.settings.city}
+        </p>
+        <h1>
+          今天
+          <br />
+          <span>先看这一盆</span>
+        </h1>
+        <p className="day-sky">
+          {weather ? `${weatherLabel(weather.code)} · ${Math.round(weather.tempMin)}° / ${Math.round(weather.tempMax)}°` : "天气还没到"}
+        </p>
       </header>
-      <h1>
-        今天
-        <br />
-        <span>养点什么</span>
-      </h1>
       <Banner code={query.error} />
       <nav className="pills" aria-label="位置">
         <Link className={spot === "" ? "on" : undefined} href="/">
@@ -61,12 +60,17 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <p className="lead">这边还没有。</p>
       ) : (
         <>
-          <Hero item={ordered(visible, board.cards)[0]} board={board} today={today} heat={heat} spot={spot} weather={weather} />
-          {ordered(visible, board.cards)
-            .slice(1)
-            .map((item) => (
-              <Row key={item.id} item={item} board={board} today={today} heat={heat} spot={spot} />
-            ))}
+          <Hero item={ordered(visible, board.cards)[0]} board={board} today={today} heat={heat} spot={spot} />
+          {ordered(visible, board.cards).length > 1 ? (
+            <section className="day-after">
+              <p className="day-rest">其余</p>
+              {ordered(visible, board.cards)
+                .slice(1)
+                .map((item) => (
+                  <Row key={item.id} item={item} board={board} today={today} heat={heat} spot={spot} />
+                ))}
+            </section>
+          ) : null}
         </>
       )}
       <span className="updated">{board.weatherNote}</span>
@@ -84,32 +88,27 @@ function Hero({
   today,
   heat,
   spot,
-  weather,
 }: {
   item: Specimen;
   board: Awaited<ReturnType<typeof loadToday>>;
   today: string;
   heat: boolean;
   spot: string;
-  weather: DayForecast | null;
 }) {
   const task = board.cards.find((card) => card.specimenId === item.id);
   const outdoor = item.location === "balcony" || item.location === "outdoor";
   return (
-    <article className="hero-card">
-      <div>
-        <p className="kicker">{item.species.name}</p>
-        <h2>{item.nickname}</h2>
-        <p>{careProgress(item, board.events, board.month, today, heat && outdoor)}</p>
-        <div className="stat-row">
-          <span>{weather ? `${Math.round(weather.tempMax)}°` : "天气未到"}</span>
-          <span>{task ? task.title : "今天没事"}</span>
-        </div>
-        {task ? <TaskForm specimenId={item.id} action={task.primary.action} label={task.primary.label} spot={spot} /> : null}
-      </div>
-      <Link className="hero-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
+    <article className="day-stage">
+      <Link className="day-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
         <SpecimenPhoto specimen={item} />
       </Link>
+      <div className="day-copy">
+        <p className="kicker">{item.species.name}</p>
+        <h2>{item.nickname}</h2>
+        <p className="day-line">{task ? task.title : "今天这盆不用动手。"}</p>
+        <p className="day-progress">{careProgress(item, board.events, board.month, today, heat && outdoor)}</p>
+        {task ? <TaskForm specimenId={item.id} action={task.primary.action} label={task.primary.label} spot={spot} /> : null}
+      </div>
     </article>
   );
 }
@@ -130,7 +129,7 @@ function Row({
   const task = board.cards.find((card) => card.specimenId === item.id);
   const outdoor = item.location === "balcony" || item.location === "outdoor";
   return (
-    <article className="mini">
+    <article className="day-row">
       <Link className="mini-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
         <SpecimenPhoto specimen={item} />
       </Link>
