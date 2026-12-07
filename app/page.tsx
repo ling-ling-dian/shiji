@@ -1,24 +1,31 @@
 import Link from "next/link";
 import { Banner } from "@/components/Banner";
-import { CareCard } from "@/components/CareCard";
-import { PlantPhoto } from "@/components/PlantPhoto";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
+import { todayISO } from "@/lib/dates";
 import { weatherLabel } from "@/lib/labels";
-import { photoFile } from "@/lib/photos";
+import { careProgress } from "@/lib/rules";
 import { loadToday } from "@/lib/today";
+import type { Location } from "@/lib/types";
 
-export default async function TodayPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ error?: string; spot?: string }> }) {
+  const query = await searchParams;
   const board = await loadToday();
+  const spot = query.spot === "in" || query.spot === "out" ? query.spot : "";
   const weather = board.todayWeather;
-  const photos = new Map(board.specimens.map((item) => [item.id, photoFile(item.species.id)]));
-  const [first, ...rest] = board.cards;
+  const heat = Boolean(weather && weather.tempMax >= 35);
+  const today = todayISO();
+  const visible = board.specimens.filter((item) => matchesSpot(item.location, spot));
   return (
     <main>
       <header className="topbar">
         <p className="eyebrow">莳记 · {board.settings.city}</p>
         <div className="weather-orb">
           <strong>{weather ? weatherLabel(weather.code) : "—"}</strong>
-          {weather ? <span>{Math.round(weather.tempMin)}° / {Math.round(weather.tempMax)}°</span> : null}
+          {weather ? (
+            <span>
+              {Math.round(weather.tempMin)}° / {Math.round(weather.tempMax)}°
+            </span>
+          ) : null}
         </div>
       </header>
       <h1>
@@ -26,110 +33,67 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
         <br />
         <span>养点什么</span>
       </h1>
-      <Banner code={error} />
+      <Banner code={query.error} />
+      <nav className="pills" aria-label="位置">
+        <Link className={spot === "" ? "on" : undefined} href="/">
+          全部
+        </Link>
+        <Link className={spot === "in" ? "on" : undefined} href="/?spot=in">
+          室内
+        </Link>
+        <Link className={spot === "out" ? "on" : undefined} href="/?spot=out">
+          阳台
+        </Link>
+      </nav>
       {board.specimens.length === 0 ? (
         <article className="feature">
           <div>
             <p className="kicker">还没有一盆</p>
             <h2>先把园子安顿好</h2>
-            <p>阳台和室内会按不同的天气提醒。</p>
             <div className="actions">
               <Link className="button" href="/garden/new">
                 添一盆
               </Link>
             </div>
           </div>
-          <span className="feature-photo">
-            <PlantPhoto name="pothos" />
-          </span>
         </article>
-      ) : first ? (
-        <CareCard card={first} back="/" photo={photos.get(first.specimenId) ?? "pothos"} />
+      ) : visible.length === 0 ? (
+        <p className="lead">这边还没有。</p>
       ) : (
-        <article className="feature">
-          <div>
-            <p className="kicker">今天</p>
-            <h2>先歇着</h2>
-            <p>按现在的间隔，都还没到点。</p>
-          </div>
-          <span className="feature-photo">
-            <PlantPhoto name="pothos" />
-          </span>
-        </article>
+        visible.map((item) => {
+          const tasks = board.cards.filter((card) => card.specimenId === item.id);
+          const first = tasks[0];
+          return (
+            <article className="mini" key={item.id}>
+              <Link className="mini-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
+                <SpecimenPhoto specimen={item} />
+              </Link>
+              <Link className="mini-copy" href={`/garden/${item.id}`}>
+                <strong>{item.nickname}</strong>
+                <span>{careProgress(item, board.events, board.month, today, heat && (item.location === "balcony" || item.location === "outdoor"))}</span>
+                <span>{first ? first.title : item.room || item.species.name}</span>
+              </Link>
+              {first ? (
+                <form action="/api/events" method="post">
+                  <input type="hidden" name="specimenId" value={item.id} />
+                  <input type="hidden" name="action" value={first.primary.action} />
+                  <input type="hidden" name="back" value={spot ? `/?spot=${spot}` : "/"} />
+                  <button className="compact" type="submit">
+                    {first.primary.label}
+                  </button>
+                </form>
+              ) : null}
+            </article>
+          );
+        })
       )}
-      <Shortcuts />
-      {rest.length > 0 ? (
-        <>
-          <div className="section-label">其余 {rest.length} 件</div>
-          {rest.map((card) => (
-            <CareCard key={`${card.specimenId}-${card.primary.action}`} card={card} back="/" photo={photos.get(card.specimenId) ?? "pothos"} layout="row" />
-          ))}
-        </>
-      ) : null}
       <span className="updated">{board.weatherNote}</span>
     </main>
   );
 }
 
-function Shortcuts() {
-  return (
-    <nav className="shortcuts" aria-label="常用">
-      <Link href="/guide">
-        <span className="orb">
-          <BookIcon />
-        </span>
-        图鉴
-      </Link>
-      <Link href="/garden">
-        <span className="orb">
-          <LeafIcon />
-        </span>
-        我的园
-      </Link>
-      <Link href="/season">
-        <span className="orb">
-          <SunIcon />
-        </span>
-        时令
-      </Link>
-      <Link href="/garden/new">
-        <span className="orb">
-          <PlusIcon />
-        </span>
-        添一盆
-      </Link>
-    </nav>
-  );
-}
-
-function BookIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H20v16H7.5A2.5 2.5 0 0 0 5 21.5V5.5Z" />
-      <path d="M5 19.2A2.5 2.5 0 0 1 7.5 17H20" />
-    </svg>
-  );
-}
-function LeafIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M5 19c8 0 14-8 14-14-6 0-14 6-14 14Z" />
-      <path d="M8 16c2-3 4-5 8-7" />
-    </svg>
-  );
-}
-function SunIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 3v2M12 19v2M3 12h2M19 12h2" />
-    </svg>
-  );
-}
-function PlusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
+function matchesSpot(location: Location, spot: "" | "in" | "out") {
+  if (spot === "in") return location === "indoor" || location === "window";
+  if (spot === "out") return location === "balcony" || location === "outdoor";
+  return true;
 }

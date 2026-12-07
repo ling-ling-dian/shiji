@@ -1,12 +1,13 @@
 import { formatClock, shiftISO, shanghaiHour, shanghaiMonth, todayISO } from "./dates";
 import { getSettings, listEvents, listSpecimens } from "./db";
 import { buildCards, explainWeather, type Card } from "./rules";
-import type { DayForecast, Settings, Specimen } from "./types";
+import type { CareEvent, DayForecast, Settings, Specimen } from "./types";
 import { loadWeather } from "./weather";
 
 export type TodayBoard = {
   settings: Settings;
   specimens: Specimen[];
+  events: CareEvent[];
   cards: Card[];
   todayWeather: DayForecast | null;
   yesterdayWeather: DayForecast | null;
@@ -40,6 +41,7 @@ export async function loadToday(): Promise<TodayBoard> {
   return {
     settings,
     specimens,
+    events,
     cards: buildCards({ today, month, hour, specimens, events, todayWeather, yesterdayWeather }),
     todayWeather,
     yesterdayWeather,

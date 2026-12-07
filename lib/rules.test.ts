@@ -24,6 +24,13 @@ function species(overrides: Partial<Species> & Pick<Species, "id" | "kind">): Sp
     heatSensitive: false,
     rainShelter: false,
     sortOrder: 1,
+    fertilizeDays: 0,
+    mistDays: 0,
+    repotDays: 0,
+    pruneDays: 0,
+    lightLevel: "medium",
+    difficulty: "easy",
+    petSafe: true,
     ...overrides,
   };
 }
@@ -32,6 +39,10 @@ function specimen(overrides: Partial<Specimen> & Pick<Specimen, "id" | "location
   return {
     nickname: "小盆",
     tightness: "normal",
+    pot: "medium",
+    spotLight: "medium",
+    room: "",
+    photo: null,
     createdOn: "2026-12-01",
     ...overrides,
   };
@@ -187,5 +198,20 @@ describe("today cards", () => {
     assert.equal(cards.length, 1);
     assert.equal(cards[0].specimenId, "b");
     assert.equal(cards[0].primary.action, "protect");
+  });
+
+  it("asks to fertilize on its own interval even when watering can wait", () => {
+    const plant = species({ id: "lvluo", kind: "plant", fertilizeDays: 14 });
+    const cards = buildCards({
+      today,
+      month: 12,
+      hour: 9,
+      specimens: [specimen({ id: "p", location: "indoor", species: plant, createdOn: "2026-10-01" })],
+      events: [{ specimenId: "p", action: "water", happenedOn: "2026-12-06", subject: null }],
+      todayWeather: day(),
+      yesterdayWeather: null,
+    });
+    assert.equal(cards.some((card) => card.primary.action === "water"), false);
+    assert.equal(cards.some((card) => card.primary.action === "fertilize"), true);
   });
 });

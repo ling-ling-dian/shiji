@@ -1,11 +1,24 @@
 import { redirect } from "next/navigation";
-import { addEvent, getSpecimen } from "@/lib/db";
+import { addEvent, getSpecimen, listSpecimens } from "@/lib/db";
 import { safeBack } from "@/lib/labels";
 import { careActions, isCareAction } from "@/lib/types";
 
 export async function POST(request: Request) {
   const form = await request.formData();
   const back = safeBack(String(form.get("back") || "/"));
+  if (String(form.get("intent") || "") === "room") {
+    const room = String(form.get("room") || "").trim();
+    if (!room) redirect(`${back}?error=form`);
+    try {
+      const specimens = await listSpecimens();
+      for (const item of specimens) {
+        if (item.room === room && item.species.kind === "plant") await addEvent(item.id, "water", null);
+      }
+    } catch {
+      redirect(`${back}?error=save`);
+    }
+    redirect(back);
+  }
   const specimenId = String(form.get("specimenId") || "");
   const action = String(form.get("action") || "");
   const subject = String(form.get("subject") || "");

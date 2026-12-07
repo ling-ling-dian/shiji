@@ -392,6 +392,28 @@ input, select {
 .tabbar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tabbar a.active span { font-size: 13px; font-weight: 720; }
 
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 4px; }
+.pills a, button.chip {
+  border-radius: 999px;
+  padding: 7px 12px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  box-shadow: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pills a.on, button.chip.on { background: var(--green); color: white; }
+.row-actions { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.row-actions a { color: var(--green); font-size: 13px; font-weight: 720; }
+.row-actions form { margin: 0; }
+.spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.spec-grid div { padding: 12px; border-radius: 18px; background: var(--card); }
+.spec-grid span { display: block; color: var(--muted); font-size: 12px; }
+.spec-grid strong { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; }
+input[type="file"] { padding: 10px 0; background: transparent; }
+.note-photo { display: block; width: 72px; height: 72px; object-fit: cover; border-radius: 12px; margin-top: 6px; }
+.guide-row { align-items: start; }
+
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 3px;

@@ -147,6 +147,53 @@ function card(specimen: Specimen, tone: CardTone, title: string, detail: string,
   };
 }
 
+const routines = [
+  ["fertilize", "施肥"],
+  ["mist", "喷雾"],
+  ["repot", "换盆"],
+  ["prune", "修剪"],
+] as const;
+
+function routineDays(species: Specimen["species"], action: (typeof routines)[number][0]) {
+  if (action === "fertilize") return species.fertilizeDays;
+  if (action === "mist") return species.mistDays;
+  if (action === "repot") return species.repotDays;
+  return species.pruneDays;
+}
+
+function routineInterval(days: number, month: number) {
+  if (days <= 0) return 0;
+  const season = seasonOf(month);
+  if (season === "winter") return Math.round(days * 1.5);
+  if (season === "summer") return Math.max(1, Math.round(days * 0.85));
+  return days;
+}
+
+function pushRoutines(cards: Card[], specimen: Specimen, input: { today: string; month: number; events: CareEvent[] }) {
+  if (specimen.species.kind !== "plant") return;
+  for (const [action, label] of routines) {
+    const interval = routineInterval(routineDays(specimen.species, action), input.month);
+    if (interval <= 0) continue;
+    if (happened(input.events, specimen.id, action, input.today) || happened(input.events, specimen.id, "snooze", input.today, action)) continue;
+    const last = lastOn(input.events, specimen.id, action);
+    const since = last === null ? daysBetween(specimen.createdOn, input.today) : daysBetween(last, input.today);
+    if (since < interval) continue;
+    cards.push(card(specimen, "normal", `该${label}了`, `大约 ${interval} 天一次。`, action, `${label}了`));
+  }
+}
+
+export function careProgress(specimen: Specimen, events: CareEvent[], month: number, today: string, heat: boolean) {
+  const fish = specimen.species.kind === "fish";
+  const interval = intervalFor(specimen, month, heat);
+  const last = lastOn(events, specimen.id, fish ? "feed" : "water");
+  const verb = fish ? "喂" : "浇";
+  if (!last) return `还没${verb}过 · ${interval} 天一次`;
+  const since = daysBetween(last, today);
+  const left = interval - since;
+  if (left > 0) return `${since} 天前${verb}过 · 还剩 ${left} 天`;
+  return `${since} 天前${verb}过 · 到日子了`;
+}
+
 function placeName(specimen: Specimen) {
   if (specimen.location === "indoor") return "室内";
   if (specimen.location === "window") return "靠窗";
@@ -232,25 +279,29 @@ export function buildCards(input: {
       continue;
     }
 
-    if (happened(input.events, specimen.id, "water", input.today) || happened(input.events, specimen.id, "skip", input.today) || happened(input.events, specimen.id, "snooze", input.today, "water") || happened(input.events, specimen.id, "snooze", input.today, "skip")) {
-      continue;
+    const waterClosed =
+      happened(input.events, specimen.id, "water", input.today) ||
+      happened(input.events, specimen.id, "skip", input.today) ||
+      happened(input.events, specimen.id, "snooze", input.today, "water") ||
+      happened(input.events, specimen.id, "snooze", input.today, "skip");
+    if (!waterClosed) {
+      const interval = intervalFor(specimen, input.month, heat && outdoor);
+      const last = lastOn(input.events, specimen.id, "water");
+      const since = last === null ? null : daysBetween(last, input.today);
+      if (since === null || since >= interval) {
+        if (outdoor && rain) {
+          if (!sheltered) {
+            const extra = streak ? ["雨已经连着下，浇之前先把盆托里的水倒掉。"] : ["雨停了再看土干不干。"];
+            cards.push(card(specimen, "weather", "今天有雨，这一次先别浇", careSentence(since, interval, "浇水", extra), "skip", "确认跳过"));
+          }
+        } else {
+          const extra: string[] = [];
+          if (noon && heat && outdoor && species.summerFactor < 1) extra.push("现在接近正午，先别浇，傍晚再说。");
+          cards.push(card(specimen, "normal", "今天可以浇水", careSentence(since, interval, "浇水", extra), "water", "浇了"));
+        }
+      }
     }
-
-    const interval = intervalFor(specimen, input.month, heat && outdoor);
-    const last = lastOn(input.events, specimen.id, "water");
-    const since = last === null ? null : daysBetween(last, input.today);
-    if (since !== null && since < interval) continue;
-
-    if (outdoor && rain) {
-      if (sheltered) continue;
-      const extra = streak ? ["雨已经连着下，浇之前先把盆托里的水倒掉。"] : ["雨停了再看土干不干。"];
-      cards.push(card(specimen, "weather", "今天有雨，这一次先别浇", careSentence(since, interval, "浇水", extra), "skip", "确认跳过"));
-      continue;
-    }
-
-    const extra: string[] = [];
-    if (noon && heat && outdoor && species.summerFactor < 1) extra.push("现在接近正午，先别浇，傍晚再说。");
-    cards.push(card(specimen, "normal", "今天可以浇水", careSentence(since, interval, "浇水", extra), "water", "浇了"));
+    pushRoutines(cards, specimen, input);
   }
 
   const rank: Record<CardTone, number> = { urgent: 0, weather: 1, normal: 2 };

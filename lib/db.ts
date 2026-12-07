@@ -1,6 +1,6 @@
 import mysql from "mysql2/promise";
 import { shanghaiStamp } from "./dates";
-import type { CareAction, CareEvent, Kind, Location, Settings, Species, Specimen, Tightness, WeatherSnapshot } from "./types";
+import type { CareAction, CareEvent, Difficulty, Kind, LightLevel, Location, Pot, Settings, Species, Specimen, Tightness, WeatherSnapshot } from "./types";
 
 type SpeciesRow = {
   id: string;
@@ -23,6 +23,13 @@ type SpeciesRow = {
   heat_sensitive: number;
   rain_shelter: number;
   sort_order: number;
+  fertilize_days: number;
+  mist_days: number;
+  repot_days: number;
+  prune_days: number;
+  light_level: LightLevel;
+  difficulty: Difficulty;
+  pet_safe: number;
 };
 
 type SpecimenRow = SpeciesRow & {
@@ -30,6 +37,10 @@ type SpecimenRow = SpeciesRow & {
   nickname: string;
   location: Location;
   tightness: Tightness;
+  pot: Pot;
+  spot_light: LightLevel;
+  room: string;
+  photo: string | null;
   created_at: string;
 };
 
@@ -81,10 +92,17 @@ function mapSpecies(row: SpeciesRow): Species {
     heatSensitive: Boolean(row.heat_sensitive),
     rainShelter: Boolean(row.rain_shelter),
     sortOrder: Number(row.sort_order),
+    fertilizeDays: Number(row.fertilize_days),
+    mistDays: Number(row.mist_days),
+    repotDays: Number(row.repot_days),
+    pruneDays: Number(row.prune_days),
+    lightLevel: row.light_level,
+    difficulty: row.difficulty,
+    petSafe: Boolean(row.pet_safe),
   };
 }
 
-const speciesColumns = `id, name, kind, summary, light_need, water_note, temp_note, humidity_note, summer_note, winter_note, hazard_note, toxic_note, problem_note, interval_days, summer_factor, winter_factor, temp_min, heat_sensitive, rain_shelter, sort_order`;
+const speciesColumns = `id, name, kind, summary, light_need, water_note, temp_note, humidity_note, summer_note, winter_note, hazard_note, toxic_note, problem_note, interval_days, summer_factor, winter_factor, temp_min, heat_sensitive, rain_shelter, sort_order, fertilize_days, mist_days, repot_days, prune_days, light_level, difficulty, pet_safe`;
 
 export async function getSettings(): Promise<Settings> {
   const result = await rows<Settings>("SELECT city, latitude, longitude FROM settings WHERE id = 1");
@@ -109,7 +127,7 @@ export async function getSpecies(id: string) {
 
 export async function listSpecimens() {
   const result = await rows<SpecimenRow>(
-    `SELECT s.id AS specimen_id, s.nickname, s.location, s.tightness, s.created_at, ${speciesColumns.split(", ").map((column) => `sp.${column}`).join(", ")}
+    `SELECT s.id AS specimen_id, s.nickname, s.location, s.tightness, s.pot, s.spot_light, s.room, s.photo, s.created_at, ${speciesColumns.split(", ").map((column) => `sp.${column}`).join(", ")}
      FROM specimens s JOIN species sp ON sp.id = s.species_id
      ORDER BY s.created_at`,
   );
@@ -118,7 +136,7 @@ export async function listSpecimens() {
 
 export async function getSpecimen(id: string) {
   const result = await rows<SpecimenRow>(
-    `SELECT s.id AS specimen_id, s.nickname, s.location, s.tightness, s.created_at, ${speciesColumns.split(", ").map((column) => `sp.${column}`).join(", ")}
+    `SELECT s.id AS specimen_id, s.nickname, s.location, s.tightness, s.pot, s.spot_light, s.room, s.photo, s.created_at, ${speciesColumns.split(", ").map((column) => `sp.${column}`).join(", ")}
      FROM specimens s JOIN species sp ON sp.id = s.species_id
      WHERE s.id = ?`,
     [id],
@@ -132,6 +150,10 @@ function mapSpecimen(row: SpecimenRow): Specimen {
     nickname: row.nickname,
     location: row.location,
     tightness: row.tightness,
+    pot: row.pot,
+    spotLight: row.spot_light,
+    room: row.room,
+    photo: row.photo,
     createdOn: row.created_at.slice(0, 10),
     species: mapSpecies(row),
   };
@@ -161,11 +183,41 @@ function mapEvent(row: { specimen_id: string; action: CareAction; happened_on: s
   };
 }
 
-export async function addSpecimen(input: { speciesId: string; nickname: string; location: Location; tightness: Tightness }) {
+export async function addSpecimen(input: {
+  speciesId: string;
+  nickname: string;
+  location: Location;
+  tightness: Tightness;
+  pot: Pot;
+  spotLight: LightLevel;
+  room: string;
+}) {
   await pool().execute(
-    "INSERT INTO specimens (id, species_id, nickname, location, tightness, created_at) VALUES (?, ?, ?, ?, ?, ?)",
-    [crypto.randomUUID(), input.speciesId, input.nickname, input.location, input.tightness, shanghaiStamp()],
+    "INSERT INTO specimens (id, species_id, nickname, location, tightness, pot, spot_light, room, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    [crypto.randomUUID(), input.speciesId, input.nickname, input.location, input.tightness, input.pot, input.spotLight, input.room, shanghaiStamp()],
   );
+}
+
+export async function updateSpecimen(input: {
+  id: string;
+  location: Location;
+  tightness: Tightness;
+  pot: Pot;
+  spotLight: LightLevel;
+  room: string;
+}) {
+  await pool().execute("UPDATE specimens SET location = ?, tightness = ?, pot = ?, spot_light = ?, room = ? WHERE id = ?", [
+    input.location,
+    input.tightness,
+    input.pot,
+    input.spotLight,
+    input.room,
+    input.id,
+  ]);
+}
+
+export async function setSpecimenPhoto(id: string, photo: string) {
+  await pool().execute("UPDATE specimens SET photo = ? WHERE id = ?", [photo, id]);
 }
 
 export async function deleteSpecimen(id: string) {
@@ -177,6 +229,38 @@ export async function addEvent(specimenId: string, action: CareAction, subject: 
     "INSERT INTO care_events (id, specimen_id, action, subject, happened_on, created_at) VALUES (?, ?, ?, ?, ?, ?)",
     [crypto.randomUUID(), specimenId, action, action === "snooze" ? subject : null, shanghaiStamp().slice(0, 10), shanghaiStamp()],
   );
+}
+
+export async function listNotes(specimenId: string) {
+  const result = await rows<{ id: string; body: string; photo: string | null; happened_on: string }>(
+    "SELECT id, body, photo, happened_on FROM notes WHERE specimen_id = ? ORDER BY happened_on DESC, created_at DESC LIMIT 20",
+    [specimenId],
+  );
+  return result.map((row) => ({ id: row.id, body: row.body, photo: row.photo, happenedOn: String(row.happened_on).slice(0, 10) }));
+}
+
+export async function addNote(specimenId: string, body: string, photo: string | null) {
+  await pool().execute("INSERT INTO notes (id, specimen_id, body, photo, happened_on, created_at) VALUES (?, ?, ?, ?, ?, ?)", [
+    crypto.randomUUID(),
+    specimenId,
+    body,
+    photo,
+    shanghaiStamp().slice(0, 10),
+    shanghaiStamp(),
+  ]);
+}
+
+export async function listWishlist() {
+  const result = await rows<{ species_id: string }>("SELECT species_id FROM wishlist ORDER BY created_at DESC");
+  return result.map((row) => row.species_id);
+}
+
+export async function addWish(speciesId: string) {
+  await pool().execute("INSERT IGNORE INTO wishlist (species_id, created_at) VALUES (?, ?)", [speciesId, shanghaiStamp()]);
+}
+
+export async function removeWish(speciesId: string) {
+  await pool().execute("DELETE FROM wishlist WHERE species_id = ?", [speciesId]);
 }
 
 export async function readWeatherCache() {

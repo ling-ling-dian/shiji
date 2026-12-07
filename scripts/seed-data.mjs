@@ -1,4 +1,4 @@
-export const species = [
+const catalog = [
   {
     id: "diaolan",
     name: "吊兰",
@@ -132,3 +132,14 @@ export const species = [
     sortOrder: 6,
   },
 ];
+
+const extra = {
+  diaolan: { fertilizeDays: 30, mistDays: 7, repotDays: 365, pruneDays: 0, lightLevel: "medium", difficulty: "easy", petSafe: 0 },
+  lvluo: { fertilizeDays: 30, mistDays: 7, repotDays: 365, pruneDays: 0, lightLevel: "medium", difficulty: "easy", petSafe: 0 },
+  sanjiaomei: { fertilizeDays: 21, mistDays: 0, repotDays: 365, pruneDays: 90, lightLevel: "bright", difficulty: "fussy", petSafe: 0 },
+  yueji: { fertilizeDays: 21, mistDays: 0, repotDays: 365, pruneDays: 90, lightLevel: "bright", difficulty: "fussy", petSafe: 1 },
+  duorou: { fertilizeDays: 60, mistDays: 0, repotDays: 365, pruneDays: 0, lightLevel: "bright", difficulty: "easy", petSafe: 1 },
+  yugang: { fertilizeDays: 0, mistDays: 0, repotDays: 0, pruneDays: 0, lightLevel: "shade", difficulty: "easy", petSafe: 1 },
+};
+
+export const species = catalog.map((item) => ({ ...item, ...extra[item.id] }));

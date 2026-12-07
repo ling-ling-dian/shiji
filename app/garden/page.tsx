@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { Banner } from "@/components/Banner";
 import { PlantPhoto } from "@/components/PlantPhoto";
+import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { shanghaiMonth } from "@/lib/dates";
 import { listSpecimens } from "@/lib/db";
 import { locationLabel } from "@/lib/labels";
-import { photoFile } from "@/lib/photos";
 import { intervalFor } from "@/lib/rules";
 
 export default async function GardenPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -20,6 +20,20 @@ export default async function GardenPage({ searchParams }: { searchParams: Promi
         </Link>
       </header>
       <Banner code={error} />
+      {rooms(specimens).length > 0 ? (
+        <div className="pills">
+          {rooms(specimens).map((room) => (
+            <form action="/api/events" method="post" key={room}>
+              <input type="hidden" name="intent" value="room" />
+              <input type="hidden" name="room" value={room} />
+              <input type="hidden" name="back" value="/garden" />
+              <button className="chip" type="submit">
+                {room} 都浇了
+              </button>
+            </form>
+          ))}
+        </div>
+      ) : null}
       {specimens.length === 0 ? (
         <article className="feature">
           <div>
@@ -49,10 +63,10 @@ export default async function GardenPage({ searchParams }: { searchParams: Promi
             const rhythm = item.species.kind === "fish" ? `${days} 天一喂` : `${days} 天一浇`;
             return (
               <Link className="plant-card" key={item.id} href={`/garden/${item.id}`}>
-                <PlantPhoto name={photoFile(item.species.id)} />
+                <SpecimenPhoto specimen={item} />
                 <strong>{item.nickname}</strong>
                 <span className="meta">
-                  {item.species.name} · {locationLabel[item.location]}
+                  {item.species.name} · {item.room || locationLabel[item.location]}
                 </span>
                 <span className="meta">{rhythm}</span>
               </Link>
@@ -62,4 +76,8 @@ export default async function GardenPage({ searchParams }: { searchParams: Promi
       )}
     </main>
   );
+}
+
+function rooms(specimens: { room: string; species: { kind: string } }[]) {
+  return [...new Set(specimens.filter((item) => item.room && item.species.kind === "plant").map((item) => item.room))];
 }
