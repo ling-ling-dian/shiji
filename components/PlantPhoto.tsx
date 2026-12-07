@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const extensions = ["jpg", "jpeg", "png", "webp"];
+const extensions = ["png", "jpg", "jpeg", "webp"];
 
 export function PlantPhoto({ name, className = "" }: { name: string; className?: string }) {
   const [index, setIndex] = useState(0);

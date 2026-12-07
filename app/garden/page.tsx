@@ -13,37 +13,44 @@ export default async function GardenPage({ searchParams }: { searchParams: Promi
   const month = shanghaiMonth();
   return (
     <main>
-      <p className="hello">我的园</p>
+      <header className="topbar">
+        <p className="eyebrow">家里这些</p>
+        <Link className="eyebrow" href="/garden/new">
+          添加
+        </Link>
+      </header>
       <h1>
-        这些
-        <br />
-        <span>住在家里</span>
+        我的<span>园</span>
       </h1>
-      <p className="lead">点开一盆看记录。新的从下面中间的加号进去。</p>
+      <p className="lead">点开一盆看今天的动作和记录。</p>
       <Banner code={error} />
       {specimens.length === 0 ? (
-        <section className="calm">
-          <h2>还没有一盆</h2>
-          <p>添上之后，今天该浇该喂会出现在今日。</p>
-          <div className="actions">
-            <Link className="button" href="/garden/new">
-              添一盆
-            </Link>
+        <article className="feature">
+          <div>
+            <h2>还没有一盆</h2>
+            <p>添上之后，今天该浇该喂会出现在今日。</p>
+            <div className="actions">
+              <Link className="button" href="/garden/new">
+                添一盆
+              </Link>
+            </div>
           </div>
-        </section>
+          <span className="feature-photo">
+            <PlantPhoto name="spider-plant" />
+          </span>
+        </article>
       ) : (
         specimens.map((item) => {
           const days = intervalFor(item, month, false);
-          const rhythm = item.species.kind === "fish" ? `大约 ${days} 天喂一次` : `大约 ${days} 天浇一次`;
+          const rhythm = item.species.kind === "fish" ? `${days} 天一喂` : `${days} 天一浇`;
           return (
             <Link className="plant-row" key={item.id} href={`/garden/${item.id}`}>
               <PlantPhoto name={photoFile(item.species.id)} />
               <span>
                 <strong>{item.nickname}</strong>
                 <span className="meta">
-                  {item.species.name} · {locationLabel[item.location]}
+                  {item.species.name} · {locationLabel[item.location]} · {rhythm}
                 </span>
-                <span className="meta">{rhythm}</span>
               </span>
             </Link>
           );

@@ -23,25 +23,23 @@ export default async function SpecimenPage({
   const cards = board.cards.filter((card) => card.specimenId === id);
   const photo = photoFile(specimen.species.id);
   return (
-    <main>
-      <section className="hero">
+    <main className="bleed">
+      <section className="detail-hero">
         <PlantPhoto name={photo} />
-        <div className="hero-copy">
-          <Link href="/garden">返回</Link>
-          <h1>{specimen.nickname}</h1>
-          <p>
-            {specimen.species.name} · {locationLabel[specimen.location]} · 盆土 {tightnessLabel[specimen.tightness]}
-          </p>
-        </div>
+        <Link className="circle-btn" href="/garden" aria-label="返回">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6 8 12l7 6" />
+          </svg>
+        </Link>
       </section>
-      <Banner code={query.error} />
-      {cards.length === 0 ? (
-        <section className="calm">今天这盆没有要处理的。</section>
-      ) : (
-        cards.map((card) => <CareCard key={card.primary.action} card={card} back={`/garden/${id}`} photo={photo} />)
-      )}
-      <section className="panel">
-        <h2>最近</h2>
+      <section className="sheet">
+        <h1>{specimen.nickname}</h1>
+        <p className="meta">
+          {specimen.species.name} · {locationLabel[specimen.location]} · 盆土 {tightnessLabel[specimen.tightness]}
+        </p>
+        <Banner code={query.error} />
+        {cards.length === 0 ? <p className="lead">今天这盆没有要处理的。</p> : cards.map((card) => <CareCard key={card.primary.action} card={card} back={`/garden/${id}`} photo={photo} />)}
+        <div className="section-label">最近</div>
         {history.length === 0 ? (
           <p className="hint">还没有记录。入档于 {specimen.createdOn}。</p>
         ) : (
@@ -54,25 +52,25 @@ export default async function SpecimenPage({
             ))}
           </ul>
         )}
+        {query.confirm === "1" ? (
+          <form className="panel" action="/api/specimens" method="post">
+            <h2>移出我的园</h2>
+            <p className="hint">{specimen.nickname} 和它的记录会一起删掉。</p>
+            <input type="hidden" name="intent" value="delete" />
+            <input type="hidden" name="id" value={specimen.id} />
+            <div className="actions">
+              <button type="submit">确定移出</button>
+              <Link className="quiet-link" href={`/garden/${id}`}>
+                留下
+              </Link>
+            </div>
+          </form>
+        ) : (
+          <p className="danger">
+            <Link href={`/garden/${id}?confirm=1`}>移出我的园</Link>
+          </p>
+        )}
       </section>
-      {query.confirm === "1" ? (
-        <form className="panel" action="/api/specimens" method="post">
-          <h2>移出我的园</h2>
-          <p>{specimen.nickname} 和它的记录会一起删掉。</p>
-          <input type="hidden" name="intent" value="delete" />
-          <input type="hidden" name="id" value={specimen.id} />
-          <div className="actions">
-            <button type="submit">确定移出</button>
-            <Link className="quiet-link" href={`/garden/${id}`}>
-              留下
-            </Link>
-          </div>
-        </form>
-      ) : (
-        <p className="danger">
-          <Link href={`/garden/${id}?confirm=1`}>移出我的园</Link>
-        </p>
-      )}
     </main>
   );
 }

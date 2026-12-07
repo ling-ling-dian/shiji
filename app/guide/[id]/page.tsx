@@ -21,23 +21,25 @@ export default async function SpeciesPage({ params }: { params: Promise<{ id: st
     ["出了问题先看", species.problemNote],
   ];
   return (
-    <main>
-      <section className="hero">
+    <main className="bleed">
+      <section className="detail-hero">
         <PlantPhoto name={photoFile(species.id)} />
-        <div className="hero-copy">
-          <Link href="/guide">图鉴</Link>
-          <h1>{species.name}</h1>
-        </div>
+        <Link className="circle-btn" href="/guide" aria-label="返回">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6 8 12l7 6" />
+          </svg>
+        </Link>
       </section>
-      <section className="fact">
+      <section className="sheet fact">
+        <h1>{species.name}</h1>
         {rows.map(([label, value]) => (
           <div key={label}>
             <dt>{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}
+        <p className="hint">这些是常见园艺区间，用来安排提醒，不能代替你看着盆土做的判断。</p>
       </section>
-      <p className="hint">这些是常见园艺区间，用来安排提醒，不能代替你看着盆土做的判断。</p>
     </main>
   );
 }

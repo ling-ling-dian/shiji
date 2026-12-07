@@ -7,11 +7,11 @@ export default async function GuidePage() {
   const species = await listSpecies();
   return (
     <main>
-      <p className="hello">图鉴</p>
+      <header className="topbar">
+        <p className="eyebrow">先认识它们</p>
+      </header>
       <h1>
-        先认识
-        <br />
-        <span>它们</span>
+        图<span>鉴</span>
       </h1>
       <p className="lead">数字用来排提醒，不是诊断。</p>
       {species.map((item) => (

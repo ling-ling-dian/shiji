@@ -19,9 +19,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN">
       <body>
-        <div className="phone">
-          {children}
-          <TabBar />
+        <div className="stage">
+          <div className="phone">
+            {children}
+            <TabBar />
+          </div>
         </div>
       </body>
     </html>

@@ -8,7 +8,10 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const guide = seasonGuide(board.month);
   return (
     <main>
-      <p className="hello">时令</p>
+      <header className="topbar">
+        <p className="eyebrow">时令</p>
+        <p className="eyebrow">{board.settings.city}</p>
+      </header>
       <h1>
         现在是
         <br />
@@ -27,7 +30,6 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
       <p className="updated">{board.weatherNote}</p>
       <form className="panel" action="/api/settings" method="post">
         <h2>城市</h2>
-        <p className="hint">现在按{board.settings.city}取天气。</p>
         <label htmlFor="city">换成</label>
         <input id="city" name="city" defaultValue={board.settings.city} maxLength={32} required />
         <button className="button wide" type="submit">
