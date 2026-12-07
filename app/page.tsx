@@ -3,9 +3,9 @@ import { Banner } from "@/components/Banner";
 import { SpecimenPhoto } from "@/components/SpecimenPhoto";
 import { todayISO } from "@/lib/dates";
 import { weatherLabel } from "@/lib/labels";
-import { careProgress } from "@/lib/rules";
+import { careProgress, type Card } from "@/lib/rules";
 import { loadToday } from "@/lib/today";
-import type { Location } from "@/lib/types";
+import type { DayForecast, Location, Specimen } from "@/lib/types";
 
 export default async function TodayPage({ searchParams }: { searchParams: Promise<{ error?: string; spot?: string }> }) {
   const query = await searchParams;
@@ -60,35 +60,99 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
       ) : visible.length === 0 ? (
         <p className="lead">这边还没有。</p>
       ) : (
-        visible.map((item) => {
-          const tasks = board.cards.filter((card) => card.specimenId === item.id);
-          const first = tasks[0];
-          return (
-            <article className="mini" key={item.id}>
-              <Link className="mini-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
-                <SpecimenPhoto specimen={item} />
-              </Link>
-              <Link className="mini-copy" href={`/garden/${item.id}`}>
-                <strong>{item.nickname}</strong>
-                <span>{careProgress(item, board.events, board.month, today, heat && (item.location === "balcony" || item.location === "outdoor"))}</span>
-                <span>{first ? first.title : item.room || item.species.name}</span>
-              </Link>
-              {first ? (
-                <form action="/api/events" method="post">
-                  <input type="hidden" name="specimenId" value={item.id} />
-                  <input type="hidden" name="action" value={first.primary.action} />
-                  <input type="hidden" name="back" value={spot ? `/?spot=${spot}` : "/"} />
-                  <button className="compact" type="submit">
-                    {first.primary.label}
-                  </button>
-                </form>
-              ) : null}
-            </article>
-          );
-        })
+        <>
+          <Hero item={ordered(visible, board.cards)[0]} board={board} today={today} heat={heat} spot={spot} weather={weather} />
+          {ordered(visible, board.cards)
+            .slice(1)
+            .map((item) => (
+              <Row key={item.id} item={item} board={board} today={today} heat={heat} spot={spot} />
+            ))}
+        </>
       )}
       <span className="updated">{board.weatherNote}</span>
     </main>
+  );
+}
+
+function ordered(items: Specimen[], cards: Card[]) {
+  return [...items].sort((a, b) => Number(cards.every((card) => card.specimenId !== a.id)) - Number(cards.every((card) => card.specimenId !== b.id)));
+}
+
+function Hero({
+  item,
+  board,
+  today,
+  heat,
+  spot,
+  weather,
+}: {
+  item: Specimen;
+  board: Awaited<ReturnType<typeof loadToday>>;
+  today: string;
+  heat: boolean;
+  spot: string;
+  weather: DayForecast | null;
+}) {
+  const task = board.cards.find((card) => card.specimenId === item.id);
+  const outdoor = item.location === "balcony" || item.location === "outdoor";
+  return (
+    <article className="hero-card">
+      <div>
+        <p className="kicker">{item.species.name}</p>
+        <h2>{item.nickname}</h2>
+        <p>{careProgress(item, board.events, board.month, today, heat && outdoor)}</p>
+        <div className="stat-row">
+          <span>{weather ? `${Math.round(weather.tempMax)}°` : "天气未到"}</span>
+          <span>{task ? task.title : "今天没事"}</span>
+        </div>
+        {task ? <TaskForm specimenId={item.id} action={task.primary.action} label={task.primary.label} spot={spot} /> : null}
+      </div>
+      <Link className="hero-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
+        <SpecimenPhoto specimen={item} />
+      </Link>
+    </article>
+  );
+}
+
+function Row({
+  item,
+  board,
+  today,
+  heat,
+  spot,
+}: {
+  item: Specimen;
+  board: Awaited<ReturnType<typeof loadToday>>;
+  today: string;
+  heat: boolean;
+  spot: string;
+}) {
+  const task = board.cards.find((card) => card.specimenId === item.id);
+  const outdoor = item.location === "balcony" || item.location === "outdoor";
+  return (
+    <article className="mini">
+      <Link className="mini-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
+        <SpecimenPhoto specimen={item} />
+      </Link>
+      <Link className="mini-copy" href={`/garden/${item.id}`}>
+        <strong>{item.nickname}</strong>
+        <span>{careProgress(item, board.events, board.month, today, heat && outdoor)}</span>
+      </Link>
+      {task ? <TaskForm specimenId={item.id} action={task.primary.action} label={task.primary.label} spot={spot} compact /> : null}
+    </article>
+  );
+}
+
+function TaskForm({ specimenId, action, label, spot, compact }: { specimenId: string; action: string; label: string; spot: string; compact?: boolean }) {
+  return (
+    <form action="/api/events" method="post">
+      <input type="hidden" name="specimenId" value={specimenId} />
+      <input type="hidden" name="action" value={action} />
+      <input type="hidden" name="back" value={spot ? `/?spot=${spot}` : "/"} />
+      <button className={compact ? "compact" : undefined} type="submit">
+        {label}
+      </button>
+    </form>
   );
 }
 

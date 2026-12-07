@@ -190,8 +190,9 @@ export function careProgress(specimen: Specimen, events: CareEvent[], month: num
   if (!last) return `还没${verb}过 · ${interval} 天一次`;
   const since = daysBetween(last, today);
   const left = interval - since;
-  if (left > 0) return `${since} 天前${verb}过 · 还剩 ${left} 天`;
-  return `${since} 天前${verb}过 · 到日子了`;
+  const when = since === 0 ? "今天" : `${since} 天前`;
+  if (left > 0) return `${when}${verb}过 · 还剩 ${left} 天`;
+  return `${when}${verb}过 · 到日子了`;
 }
 
 function placeName(specimen: Specimen) {

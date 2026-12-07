@@ -85,7 +85,6 @@ function SpeciesRow({
           {item.petSafe ? " · 宠物可放" : " · 宠物要留神"}
         </span>
         <span className="row-actions">
-          <Link href={`/garden/new?species=${item.id}`}>添到园子</Link>
           <form action="/api/wishlist" method="post">
             <input type="hidden" name="speciesId" value={item.id} />
             <input type="hidden" name="intent" value={wished ? "remove" : "add"} />
@@ -95,6 +94,9 @@ function SpeciesRow({
           </form>
         </span>
       </span>
+      <Link className="add-square" href={`/garden/new?species=${item.id}`} aria-label="添到园子">
+        +
+      </Link>
     </article>
   );
 }

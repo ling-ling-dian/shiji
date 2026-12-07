@@ -36,27 +36,24 @@ export default async function SpecimenPage({
       <section className="sheet">
         <h1>{specimen.nickname}</h1>
         <p className="meta">
-          {specimen.species.name} · {specimen.room || locationLabel[specimen.location]} · {lightLabel[specimen.spotLight]}
+          {specimen.species.name} · {specimen.room || locationLabel[specimen.location]} · {lightLabel[specimen.spotLight]} · {difficultyLabel[specimen.species.difficulty]}
         </p>
         <Banner code={query.error} />
         <div className="spec-grid">
           <div>
             <span>光</span>
-            <strong>{specimen.species.lightNeed}</strong>
+            <strong>{lightLabel[specimen.species.lightLevel]}</strong>
           </div>
           <div>
             <span>温度</span>
-            <strong>{specimen.species.tempNote}</strong>
+            <strong>{specimen.species.tempNote.split("，")[0]}</strong>
           </div>
           <div>
-            <span>间隔</span>
-            <strong>{plant ? pourText(specimen.pot, "plant") : pourText(specimen.pot, "fish")}</strong>
-          </div>
-          <div>
-            <span>好不好养</span>
-            <strong>{difficultyLabel[specimen.species.difficulty]}</strong>
+            <span>盆</span>
+            <strong>{plant ? potLabel[specimen.pot] : "鱼缸"}</strong>
           </div>
         </div>
+        <p className="lead">{pourText(specimen.pot, specimen.species.kind)}</p>
         {cards.length === 0 ? <p className="lead">今天这盆没有要处理的。</p> : cards.map((card) => <CareCard key={card.primary.action} card={card} back={`/garden/${id}`} photo={photoFile(specimen.species.id)} />)}
         <form className="panel" action="/api/photos" method="post" encType="multipart/form-data">
           <h2>自己的照片</h2>
