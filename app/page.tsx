@@ -19,18 +19,14 @@ export default async function TodayPage({ searchParams }: { searchParams: Promis
   const weekday = new Intl.DateTimeFormat("zh-CN", { weekday: "long", timeZone: "Asia/Shanghai" }).format(new Date(`${today}T12:00:00+08:00`));
   return (
     <main className="day">
-      <header className="day-open">
-        <p className="day-when">
-          {Number(month)}月{Number(day)}日 · {weekday} · {board.settings.city}
-        </p>
-        <h1>
-          今天
-          <br />
-          <span>先看这一盆</span>
-        </h1>
-        <p className="day-sky">
-          {weather ? `${weatherLabel(weather.code)} · ${Math.round(weather.tempMin)}° / ${Math.round(weather.tempMax)}°` : "天气还没到"}
-        </p>
+      <header className="rite-open">
+        <p className="rite-num">{Number(day)}</p>
+        <div>
+          <p>
+            {Number(month)}月 · {weekday}
+          </p>
+          <p>{weather ? `${board.settings.city} · ${weatherLabel(weather.code)} ${Math.round(weather.tempMin)}° / ${Math.round(weather.tempMax)}°` : board.settings.city}</p>
+        </div>
       </header>
       <Banner code={query.error} />
       <nav className="pills" aria-label="位置">
@@ -98,17 +94,17 @@ function Hero({
   const task = board.cards.find((card) => card.specimenId === item.id);
   const outdoor = item.location === "balcony" || item.location === "outdoor";
   return (
-    <article className="day-stage">
-      <Link className="day-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
-        <SpecimenPhoto specimen={item} />
-      </Link>
-      <div className="day-copy">
+    <article className="rite">
+      <div>
         <p className="kicker">{item.species.name}</p>
         <h2>{item.nickname}</h2>
         <p className="day-line">{task ? task.title : "今天这盆不用动手。"}</p>
         <p className="day-progress">{careProgress(item, board.events, board.month, today, heat && outdoor)}</p>
         {task ? <TaskForm specimenId={item.id} action={task.primary.action} label={task.primary.label} spot={spot} /> : null}
       </div>
+      <Link className="rite-photo" href={`/garden/${item.id}`} aria-label={item.nickname}>
+        <SpecimenPhoto specimen={item} />
+      </Link>
     </article>
   );
 }

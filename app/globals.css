@@ -383,6 +383,7 @@ button.compact {
 .season-note span { font-size: 15px; }
 .hint, .lead.soft { color: var(--muted); font-size: 13px; }
 label { display: block; margin: 14px 0 6px; color: var(--muted); font-size: 13px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 input, select {
   width: 100%;
   border: 0;
@@ -497,37 +498,44 @@ input[type="file"] { padding: 10px 0; background: transparent; }
 .guide-row { align-items: center; grid-template-columns: 72px 1fr auto; }
 .hero-card form { margin-top: 12px; }
 
-main.day { padding-top: 26px; }
-.day-when {
-  margin: 0 0 16px;
-  color: var(--muted);
-  font-size: 13px;
-  letter-spacing: 0.06em;
+main.day { padding-top: 22px; }
+.rite-open { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 4px; }
+.rite-open p { margin: 0; color: var(--muted); font-size: 14px; }
+.rite-open .rite-num {
+  margin: 0;
+  color: var(--ink);
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 760;
+  letter-spacing: -0.06em;
 }
-.day-sky { margin: 16px 0 0; font-size: 15px; font-weight: 650; }
-.day-stage { margin-top: 8px; }
-.day-photo { display: block; }
-.day-photo img, .day-photo .photo-fallback {
-  width: 100%;
-  height: 340px;
+.rite-open p + p { margin-top: 4px; color: var(--ink); font-weight: 650; }
+.rite {
+  display: grid;
+  grid-template-columns: 1fr 116px;
+  gap: 12px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 16px 12px 16px 16px;
+  border-radius: 28px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.62)),
+    url("/media/bg2.jpg") center / cover no-repeat;
+}
+.rite h2 { font-size: 28px; }
+.rite-photo img, .rite-photo .photo-fallback {
+  width: 116px;
+  height: 132px;
   object-fit: cover;
-  border-radius: 32px;
+  border-radius: 22px;
   display: block;
   background: linear-gradient(160deg, #d7f3c8, #2f8f55);
 }
-.day-stage .kicker { margin-top: 0; }
-.day-copy {
-  margin-top: 14px;
-  padding: 16px 16px 14px;
-  border-radius: 28px;
-  background: rgba(255, 255, 255, 0.9);
-}
-.day-stage h2 { margin-top: 2px; font-size: 34px; letter-spacing: -0.04em; }
-.day-line { margin-top: 8px; font-size: 16px; }
+.day-line { margin-top: 8px; font-size: 15px; }
 .day-progress { margin-top: 4px; color: var(--muted); font-size: 13px; }
-.day-stage form { margin-top: 16px; }
+.rite form { margin-top: 14px; }
 .day-after {
-  margin-top: 22px;
+  margin-top: 18px;
   padding: 8px 14px 10px;
   border-radius: 28px;
   background: rgba(255, 255, 255, 0.82);
@@ -552,6 +560,145 @@ main.day { padding-top: 26px; }
   border-radius: 50%;
 }
 main.day .updated { margin-top: 22px; }
+
+main.almanac {
+  margin: 0 -18px;
+  padding: 16px 16px 118px;
+  background: #f3f0e6;
+  min-height: 100dvh;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.pass {
+  padding: 14px;
+  border-radius: 28px;
+  background: #f7f4ea;
+}
+.pass-map {
+  display: grid;
+  grid-template-columns: 1fr 76px 1fr;
+  align-items: center;
+  min-height: 168px;
+  padding: 16px 14px;
+  border-radius: 22px;
+  background:
+    linear-gradient(rgba(247, 244, 234, 0.16), rgba(247, 244, 234, 0.16)),
+    url("/media/map.jpg") center / cover no-repeat;
+}
+.pass-map strong { display: block; font-size: 28px; letter-spacing: -0.04em; line-height: 1; }
+.pass-map span { display: block; margin-top: 6px; color: #3e4a40; font-size: 13px; }
+.pass-end { text-align: right; }
+.pass-arc {
+  height: 28px;
+  border-top: 2px dotted #17211c;
+  border-radius: 40px 40px 0 0;
+  position: relative;
+}
+.pass-arc::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #17211c;
+  transform: translateX(-50%);
+}
+.pass-actions { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.pass-fact {
+  flex: 1;
+  margin: 0;
+  padding: 11px 14px;
+  border-radius: 999px;
+  background: #17211c;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 720;
+}
+.pass-actions form { display: flex; gap: 6px; margin: 0; }
+.pass-actions input { width: 76px; padding: 10px 12px; border-radius: 999px; background: #fff; }
+main.almanac .pass-actions button {
+  padding: 10px 12px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+}
+.pass-chips { display: flex; gap: 8px; margin-top: 16px; }
+.pass-chips span {
+  flex: 1;
+  text-align: center;
+  padding: 10px 6px;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 720;
+}
+.pass-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pass-week li { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #7d887c; font-size: 12px; }
+.pass-week b {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+}
+.pass-week li.on b { background: var(--lime); }
+.pass-count { margin: 18px 2px 0; font-size: 26px; }
+.pass-more { margin: 6px 2px 0; color: var(--muted); font-size: 13px; }
+.ticket {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  margin-top: 12px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: #fff;
+}
+.ticket-rail {
+  background: var(--lime);
+  writing-mode: vertical-rl;
+  display: grid;
+  place-items: center;
+  letter-spacing: 0.35em;
+  font-weight: 800;
+  font-size: 13px;
+}
+.ticket-body { padding: 8px 14px 0; }
+.ticket-note {
+  display: grid;
+  grid-template-columns: 4.2em 1fr;
+  gap: 8px;
+  align-items: baseline;
+  padding: 10px 0;
+}
+.ticket-note b { font-size: 14px; }
+.ticket-note span { font-size: 14px; }
+.ticket-foot {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 8px -14px 0;
+  padding: 12px 8px;
+  background: #f4e56b;
+  text-align: center;
+}
+.ticket-foot span { display: block; color: #5c6758; font-size: 11px; }
+.ticket-foot strong { font-size: 15px; }
+main.almanac .updated { margin: 12px 2px 0; }
 
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
   outline: 2px solid var(--green);

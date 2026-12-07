@@ -72,34 +72,44 @@ export default async function SpecimenPage({
           <input type="hidden" name="id" value={specimen.id} />
           <label htmlFor="room">房间</label>
           <input id="room" name="room" maxLength={12} defaultValue={specimen.room} placeholder="客厅" />
-          <label htmlFor="location">放在</label>
-          <select id="location" name="location" defaultValue={specimen.location}>
-            <option value="indoor">室内</option>
-            <option value="window">靠窗</option>
-            <option value="balcony">阳台</option>
-            <option value="outdoor">露天</option>
-          </select>
-          <label htmlFor="spotLight">这里的光</label>
-          <select id="spotLight" name="spotLight" defaultValue={specimen.spotLight}>
-            <option value="bright">明亮</option>
-            <option value="medium">散射</option>
-            <option value="shade">偏阴</option>
-          </select>
+          <div className="field-row">
+            <div>
+              <label htmlFor="location">放在</label>
+              <select id="location" name="location" defaultValue={specimen.location}>
+                <option value="indoor">室内</option>
+                <option value="window">靠窗</option>
+                <option value="balcony">阳台</option>
+                <option value="outdoor">露天</option>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="spotLight">这里的光</label>
+              <select id="spotLight" name="spotLight" defaultValue={specimen.spotLight}>
+                <option value="bright">明亮</option>
+                <option value="medium">散射</option>
+                <option value="shade">偏阴</option>
+              </select>
+            </div>
+          </div>
           {plant ? (
-            <>
-              <label htmlFor="pot">盆</label>
-              <select id="pot" name="pot" defaultValue={specimen.pot}>
-                <option value="small">小盆</option>
-                <option value="medium">中盆</option>
-                <option value="large">大盆</option>
-              </select>
-              <label htmlFor="tightness">盆土</label>
-              <select id="tightness" name="tightness" defaultValue={specimen.tightness}>
-                <option value="normal">正常</option>
-                <option value="dry_fast">干得快</option>
-                <option value="dry_slow">干得慢</option>
-              </select>
-            </>
+            <div className="field-row">
+              <div>
+                <label htmlFor="pot">盆</label>
+                <select id="pot" name="pot" defaultValue={specimen.pot}>
+                  <option value="small">小盆</option>
+                  <option value="medium">中盆</option>
+                  <option value="large">大盆</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="tightness">盆土</label>
+                <select id="tightness" name="tightness" defaultValue={specimen.tightness}>
+                  <option value="normal">正常</option>
+                  <option value="dry_fast">干得快</option>
+                  <option value="dry_slow">干得慢</option>
+                </select>
+              </div>
+            </div>
           ) : (
             <>
               <input type="hidden" name="pot" value="medium" />
