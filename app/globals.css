@@ -206,6 +206,44 @@ button.compact {
   background: var(--card);
 }
 
+.garden-masonry {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 10px;
+  align-items: start;
+}
+.garden-title { padding: 6px 2px 0; }
+.garden-title h1 { font-size: 34px; }
+.plant-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 8px 8px 12px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 24px rgba(36, 72, 48, 0.06);
+}
+.plant-card img, .plant-card .photo-fallback {
+  width: 100%;
+  height: 168px;
+  object-fit: cover;
+  border-radius: 16px;
+  background: #f4f7f4;
+  display: block;
+}
+.plant-card .photo-fallback { background: linear-gradient(160deg, #d7f3c8, #3d9a62); }
+.garden-masonry > .plant-card:nth-child(4n + 2) img,
+.garden-masonry > .plant-card:nth-child(4n + 2) .photo-fallback { height: 128px; }
+.garden-masonry > .plant-card:nth-child(4n + 3) img,
+.garden-masonry > .plant-card:nth-child(4n + 3) .photo-fallback { height: 196px; }
+.plant-card strong {
+  margin-top: 10px;
+  padding: 0 4px;
+  font-size: 15px;
+  line-height: 1.25;
+}
+.plant-card .meta { padding: 0 4px; }
+
 .detail-hero { position: relative; height: 320px; }
 .detail-hero img, .detail-hero .photo-fallback {
   width: 100%;

@@ -14,15 +14,11 @@ export default async function GardenPage({ searchParams }: { searchParams: Promi
   return (
     <main>
       <header className="topbar">
-        <p className="eyebrow">家里这些</p>
+        <p className="eyebrow">我的园</p>
         <Link className="eyebrow" href="/garden/new">
           添加
         </Link>
       </header>
-      <h1>
-        我的<span>园</span>
-      </h1>
-      <p className="lead">点开一盆看今天的动作和记录。</p>
       <Banner code={error} />
       {specimens.length === 0 ? (
         <article className="feature">
@@ -40,21 +36,29 @@ export default async function GardenPage({ searchParams }: { searchParams: Promi
           </span>
         </article>
       ) : (
-        specimens.map((item) => {
-          const days = intervalFor(item, month, false);
-          const rhythm = item.species.kind === "fish" ? `${days} 天一喂` : `${days} 天一浇`;
-          return (
-            <Link className="plant-row" key={item.id} href={`/garden/${item.id}`}>
-              <PlantPhoto name={photoFile(item.species.id)} />
-              <span>
+        <div className="garden-masonry">
+          <div className="garden-title">
+            <h1>
+              家里
+              <br />
+              <span>{specimens.length} 个</span>
+            </h1>
+          </div>
+          {specimens.map((item) => {
+            const days = intervalFor(item, month, false);
+            const rhythm = item.species.kind === "fish" ? `${days} 天一喂` : `${days} 天一浇`;
+            return (
+              <Link className="plant-card" key={item.id} href={`/garden/${item.id}`}>
+                <PlantPhoto name={photoFile(item.species.id)} />
                 <strong>{item.nickname}</strong>
                 <span className="meta">
-                  {item.species.name} · {locationLabel[item.location]} · {rhythm}
+                  {item.species.name} · {locationLabel[item.location]}
                 </span>
-              </span>
-            </Link>
-          );
-        })
+                <span className="meta">{rhythm}</span>
+              </Link>
+            );
+          })}
+        </div>
       )}
     </main>
   );

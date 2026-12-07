@@ -14,15 +14,16 @@ export function PlantPhoto({ name, className = "" }: { name: string; className?:
       </span>
     );
   }
+  const src = name.includes(".") ? `/media/${name}` : `/media/${name}.${extensions[index]}`;
   return (
     // User-supplied plant photos live in assets/ and are served by /media.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       className={className}
-      src={`/media/${name}.${extensions[index]}`}
+      src={src}
       alt=""
       onError={() => {
-        if (index < extensions.length - 1) setIndex(index + 1);
+        if (!name.includes(".") && index < extensions.length - 1) setIndex(index + 1);
         else setFailed(true);
       }}
     />
