@@ -92,6 +92,19 @@ export type Settings = {
   longitude: number;
 };
 
+export type Account = {
+  id: number;
+  name: string;
+};
+
+export type City = {
+  id: string;
+  name: string;
+  latitude: number;
+  longitude: number;
+  current: boolean;
+};
+
 export function isLocation(value: string): value is Location {
   return locations.some((item) => item === value);
 }

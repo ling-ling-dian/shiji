@@ -1,6 +1,6 @@
 import mysql from "mysql2/promise";
 import { shanghaiStamp } from "./dates";
-import type { CareAction, CareEvent, Difficulty, Kind, LightLevel, Location, Pot, Settings, Species, Specimen, Tightness, WeatherSnapshot } from "./types";
+import type { Account, CareAction, CareEvent, City, Difficulty, Kind, LightLevel, Location, Pot, Settings, Species, Specimen, Tightness, WeatherSnapshot } from "./types";
 
 type SpeciesRow = {
   id: string;
@@ -104,15 +104,55 @@ function mapSpecies(row: SpeciesRow): Species {
 
 const speciesColumns = `id, name, kind, summary, light_need, water_note, temp_note, humidity_note, summer_note, winter_note, hazard_note, toxic_note, problem_note, interval_days, summer_factor, winter_factor, temp_min, heat_sensitive, rain_shelter, sort_order, fertilize_days, mist_days, repot_days, prune_days, light_level, difficulty, pet_safe`;
 
-export async function getSettings(): Promise<Settings> {
-  const result = await rows<Settings>("SELECT city, latitude, longitude FROM settings WHERE id = 1");
+export async function getAccount(): Promise<Account> {
+  const result = await rows<Account>("SELECT id, name FROM accounts WHERE id = 1");
   const row = result[0];
   if (!row) throw new Error("数据库还没初始化");
-  return { city: row.city, latitude: Number(row.latitude), longitude: Number(row.longitude) };
+  return { id: Number(row.id), name: row.name };
+}
+
+export async function listCities(): Promise<City[]> {
+  const result = await rows<{ id: string; name: string; latitude: number; longitude: number; current: number }>(
+    "SELECT id, name, latitude, longitude, current FROM cities WHERE account_id = 1 ORDER BY current DESC, created_at",
+  );
+  return result.map((row) => ({
+    id: row.id,
+    name: row.name,
+    latitude: Number(row.latitude),
+    longitude: Number(row.longitude),
+    current: Boolean(row.current),
+  }));
+}
+
+export async function getSettings(): Promise<Settings> {
+  const cities = await listCities();
+  const current = cities.find((city) => city.current) ?? cities[0];
+  if (!current) throw new Error("数据库还没初始化");
+  return { city: current.name, latitude: current.latitude, longitude: current.longitude };
+}
+
+export async function addCity(name: string, latitude: number, longitude: number) {
+  const existing = await rows<{ id: string }>("SELECT id FROM cities WHERE account_id = 1 AND name = ?", [name]);
+  if (existing[0]) {
+    await selectCity(existing[0].id);
+    return;
+  }
+  await pool().execute("UPDATE cities SET current = 0 WHERE account_id = 1");
+  await pool().execute(
+    "INSERT INTO cities (id, account_id, name, latitude, longitude, current, created_at) VALUES (?, 1, ?, ?, ?, 1, ?)",
+    [crypto.randomUUID(), name, latitude, longitude, shanghaiStamp()],
+  );
+}
+
+export async function selectCity(id: string) {
+  const found = await rows<{ id: string }>("SELECT id FROM cities WHERE id = ? AND account_id = 1", [id]);
+  if (!found[0]) return;
+  await pool().execute("UPDATE cities SET current = 0 WHERE account_id = 1");
+  await pool().execute("UPDATE cities SET current = 1 WHERE id = ?", [id]);
 }
 
 export async function saveSettings(city: string, latitude: number, longitude: number) {
-  await pool().execute("UPDATE settings SET city = ?, latitude = ?, longitude = ? WHERE id = 1", [city, latitude, longitude]);
+  await addCity(city, latitude, longitude);
 }
 
 export async function listSpecies() {

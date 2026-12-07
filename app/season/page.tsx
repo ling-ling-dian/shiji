@@ -15,6 +15,7 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
   const week = weekOf(todayISO());
   return (
     <main className="almanac">
+      <p className="account-line">账号 · {board.account.name}</p>
       <Banner code={error} />
       <section className="pass">
         <div className="pass-map">
@@ -31,12 +32,24 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
         <div className="pass-actions">
           <p className="pass-fact">{facts[0]}</p>
           <form action="/api/settings" method="post">
+            <input type="hidden" name="intent" value="add" />
             <label className="sr" htmlFor="city">
-              换成
+              再加一个城市
             </label>
-            <input id="city" name="city" defaultValue={board.settings.city} maxLength={32} required />
-            <button type="submit">保存</button>
+            <input id="city" name="city" maxLength={32} placeholder="杭州" required />
+            <button type="submit">添加</button>
           </form>
+        </div>
+        <div className="city-picks">
+          {board.cities.map((city) => (
+            <form action="/api/settings" method="post" key={city.id}>
+              <input type="hidden" name="intent" value="select" />
+              <input type="hidden" name="id" value={city.id} />
+              <button className={city.current ? "on" : undefined} type="submit">
+                {city.name}
+              </button>
+            </form>
+          ))}
         </div>
       </section>
       <div className="pass-chips">

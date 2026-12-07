@@ -1,8 +1,17 @@
-CREATE TABLE IF NOT EXISTS settings (
+CREATE TABLE IF NOT EXISTS accounts (
   id TINYINT PRIMARY KEY,
-  city VARCHAR(64) NOT NULL,
+  name VARCHAR(32) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS cities (
+  id CHAR(36) PRIMARY KEY,
+  account_id TINYINT NOT NULL,
+  name VARCHAR(64) NOT NULL,
   latitude DOUBLE NOT NULL,
-  longitude DOUBLE NOT NULL
+  longitude DOUBLE NOT NULL,
+  current TINYINT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL,
+  CONSTRAINT fk_city_account FOREIGN KEY (account_id) REFERENCES accounts (id)
 );
 
 CREATE TABLE IF NOT EXISTS species (

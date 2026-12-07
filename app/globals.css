@@ -622,7 +622,17 @@ main.almanac {
   font-weight: 720;
 }
 .pass-actions form { display: flex; gap: 6px; margin: 0; }
-.pass-actions input { width: 76px; padding: 10px 12px; border-radius: 999px; background: #fff; }
+.pass-actions input { width: 96px; padding: 10px 12px; border-radius: 999px; background: #fff; }
+.account-line { margin: 0 2px 10px; color: var(--muted); font-size: 13px; }
+.city-picks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.city-picks form { margin: 0; }
+main.almanac .city-picks button {
+  padding: 8px 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: none;
+}
+main.almanac .city-picks button.on { background: var(--lime); }
 main.almanac .pass-actions button {
   padding: 10px 12px;
   background: #fff;

@@ -117,9 +117,34 @@ for (const item of species) {
   ]);
 }
 
-await server.execute(
-  "INSERT INTO settings (id, city, latitude, longitude) VALUES (1, '上海', 31.23, 121.47) ON DUPLICATE KEY UPDATE id = id",
-);
-
+await ensureAccount(server);
 await server.end();
 console.log(`shiji ready, ${species.length} species`);
+
+async function ensureAccount(server) {
+  await server.execute("INSERT INTO accounts (id, name) VALUES (1, '莳记') ON DUPLICATE KEY UPDATE id = id");
+  const [countRows] = await server.query("SELECT COUNT(*) AS n FROM cities");
+  if (Number(countRows[0].n) > 0) return;
+  let city = "上海";
+  let latitude = 31.23;
+  let longitude = 121.47;
+  try {
+    const [settings] = await server.query("SELECT city, latitude, longitude FROM settings WHERE id = 1");
+    if (settings[0]) {
+      city = settings[0].city;
+      latitude = Number(settings[0].latitude);
+      longitude = Number(settings[0].longitude);
+    }
+  } catch {
+    city = "上海";
+  }
+  await server.execute(
+    "INSERT INTO cities (id, account_id, name, latitude, longitude, current, created_at) VALUES (?, 1, ?, ?, ?, 1, NOW())",
+    [crypto.randomUUID(), city, latitude, longitude],
+  );
+  try {
+    await server.query("DROP TABLE settings");
+  } catch {
+    return;
+  }
+}
