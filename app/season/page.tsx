@@ -1,11 +1,14 @@
 import { Banner } from "@/components/Banner";
-import { seasonGuide } from "@/lib/rules";
+import { weatherLabel } from "@/lib/labels";
+import { seasonGuide, weatherFacts } from "@/lib/rules";
 import { loadToday } from "@/lib/today";
 
 export default async function SeasonPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const board = await loadToday();
   const guide = seasonGuide(board.month);
+  const weather = board.todayWeather;
+  const facts = weatherFacts(weather, board.yesterdayWeather);
   return (
     <main>
       <header className="topbar">
@@ -17,17 +20,29 @@ export default async function SeasonPage({ searchParams }: { searchParams: Promi
         <br />
         <span>{guide.title}</span>
       </h1>
-      <p className="lead">季节改间隔。风雨只改阳台和露天。</p>
       <Banner code={error} />
-      <ul className="chips">
-        {guide.lines.map((line) => (
-          <li key={line}>{line}</li>
+      <article className="feature season-now">
+        <div>
+          <p className="kicker">{weather ? weatherLabel(weather.code) : "天气还没到"}</p>
+          <h2>{facts[0]}</h2>
+          {facts.slice(1).map((fact) => (
+            <p key={fact}>{fact}</p>
+          ))}
+          <span className="updated">{board.weatherNote}</span>
+        </div>
+        <div className="season-readout">
+          <strong>{weather ? `${Math.round(weather.tempMax)}°` : "—"}</strong>
+          <span>{weather ? `${Math.round(weather.tempMin)}° 最低` : ""}</span>
+        </div>
+      </article>
+      <section className="panel season-board">
+        {guide.notes.map((note) => (
+          <div className="season-note" key={note.label}>
+            <b>{note.label}</b>
+            <span>{note.text}</span>
+          </div>
         ))}
-        {board.explanations.map((line) => (
-          <li key={line}>{line}</li>
-        ))}
-      </ul>
-      <p className="updated">{board.weatherNote}</p>
+      </section>
       <form className="panel" action="/api/settings" method="post">
         <h2>城市</h2>
         <label htmlFor="city">换成</label>

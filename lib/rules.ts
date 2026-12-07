@@ -47,31 +47,43 @@ export function seasonGuide(month: number) {
   if (season === "summer") {
     return {
       title: "夏天",
-      lines: [
-        "绿萝、月季、三角梅的间隔会缩短，正午不浇。",
-        "多肉反过来少浇，先保证通风。",
-        "鱼少喂，两三分钟能吃完就停。",
+      notes: [
+        { label: "勤一点", text: "绿萝、月季、三角梅，正午不浇" },
+        { label: "反过来", text: "多肉少浇，先通风" },
+        { label: "少喂", text: "鱼，吃完就停" },
       ],
     };
   }
   if (season === "winter") {
     return {
       title: "冬天",
-      lines: [
-        "月季休眠，多肉接近断水，不要按夏天的频率浇。",
-        "绿萝、吊兰、三角梅看最低温。接近下限时，把阳台那盆收回来。",
-        "鱼少喂。水温低的时候消化变慢。",
+      notes: [
+        { label: "少浇", text: "月季休眠，多肉近乎断水" },
+        { label: "看温度", text: "怕冻的，接近下限收回来" },
+        { label: "少喂", text: "鱼，冷水里消化慢" },
       ],
     };
   }
   return {
     title: "春秋",
-    lines: [
-      "按每盆自己的间隔浇水、喂食。",
-      "下雨、大风、降温只改阳台和露天。",
-      "室内的绿萝不会因为下雨就停浇。",
+    notes: [
+      { label: "照间隔", text: "浇水和喂食按每盆自己的天数" },
+      { label: "只改室外", text: "雨、风、降温动阳台和露天" },
+      { label: "室内照常", text: "下雨也不停浇绿萝" },
     ],
   };
+}
+
+export function weatherFacts(today: DayForecast | null, yesterday: DayForecast | null) {
+  if (!today) return ["天气没取到，室外先按间隔"];
+  const facts: string[] = [];
+  if (today.windMs >= windLimit) facts.push("风大，阳台和露天收进来");
+  if (isWet(today) && yesterday && isWet(yesterday)) facts.push("连着下雨，室外别浇");
+  else if (isWet(today)) facts.push("有雨，室外这次跳过");
+  if (today.tempMax >= 35) facts.push("很热，喜湿的阳台勤一点");
+  if (today.tempMin <= 7) facts.push("偏冷，怕冻的阳台单独提醒");
+  if (facts.length === 0) facts.push("没有风雨要改计划");
+  return facts;
 }
 
 export function explainWeather(today: DayForecast | null, yesterday: DayForecast | null, month: number) {

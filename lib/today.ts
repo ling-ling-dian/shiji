@@ -9,6 +9,7 @@ export type TodayBoard = {
   specimens: Specimen[];
   cards: Card[];
   todayWeather: DayForecast | null;
+  yesterdayWeather: DayForecast | null;
   weatherNote: string;
   month: number;
   explanations: string[];
@@ -41,6 +42,7 @@ export async function loadToday(): Promise<TodayBoard> {
     specimens,
     cards: buildCards({ today, month, hour, specimens, events, todayWeather, yesterdayWeather }),
     todayWeather,
+    yesterdayWeather,
     weatherNote,
     month,
     explanations: explainWeather(todayWeather, yesterdayWeather, month),
