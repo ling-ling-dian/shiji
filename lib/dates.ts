@@ -54,12 +54,14 @@ export function shanghaiStamp(now = new Date()) {
 }
 
 export function formatClock(iso: string) {
-  return new Intl.DateTimeFormat("zh-CN", {
+  const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: zone,
     month: "numeric",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).format(new Date(iso));
+  }).formatToParts(new Date(iso));
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
+  return `${value("month")}月${value("day")}日 ${value("hour")}:${value("minute")}`;
 }

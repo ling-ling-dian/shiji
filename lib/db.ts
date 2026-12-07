@@ -1,0 +1,195 @@
+import mysql from "mysql2/promise";
+import { shanghaiStamp } from "./dates";
+import type { CareAction, CareEvent, Kind, Location, Settings, Species, Specimen, Tightness, WeatherSnapshot } from "./types";
+
+type SpeciesRow = {
+  id: string;
+  name: string;
+  kind: Kind;
+  summary: string;
+  light_need: string;
+  water_note: string;
+  temp_note: string;
+  humidity_note: string;
+  summer_note: string;
+  winter_note: string;
+  hazard_note: string;
+  toxic_note: string;
+  problem_note: string;
+  interval_days: number;
+  summer_factor: number;
+  winter_factor: number;
+  temp_min: number;
+  heat_sensitive: number;
+  rain_shelter: number;
+  sort_order: number;
+};
+
+type SpecimenRow = SpeciesRow & {
+  specimen_id: string;
+  nickname: string;
+  location: Location;
+  tightness: Tightness;
+  created_at: string;
+};
+
+const globalPool = globalThis as unknown as { shijiPool?: mysql.Pool };
+
+function pool() {
+  if (!globalPool.shijiPool) {
+    const url = new URL(process.env.DATABASE_URL ?? "");
+    if (!url.hostname) throw new Error("数据库还没初始化");
+    globalPool.shijiPool = mysql.createPool({
+      host: url.hostname,
+      port: Number(url.port || 3306),
+      user: decodeURIComponent(url.username),
+      password: decodeURIComponent(url.password),
+      database: url.pathname.replace(/^\//, ""),
+      waitForConnections: true,
+      connectionLimit: 5,
+      dateStrings: true,
+      charset: "utf8mb4",
+    });
+  }
+  return globalPool.shijiPool;
+}
+
+async function rows<T>(sql: string, params: unknown[] = []) {
+  const [result] = await pool().query(sql, params);
+  return result as T[];
+}
+
+function mapSpecies(row: SpeciesRow): Species {
+  return {
+    id: row.id,
+    name: row.name,
+    kind: row.kind,
+    summary: row.summary,
+    lightNeed: row.light_need,
+    waterNote: row.water_note,
+    tempNote: row.temp_note,
+    humidityNote: row.humidity_note,
+    summerNote: row.summer_note,
+    winterNote: row.winter_note,
+    hazardNote: row.hazard_note,
+    toxicNote: row.toxic_note,
+    problemNote: row.problem_note,
+    intervalDays: Number(row.interval_days),
+    summerFactor: Number(row.summer_factor),
+    winterFactor: Number(row.winter_factor),
+    tempMin: Number(row.temp_min),
+    heatSensitive: Boolean(row.heat_sensitive),
+    rainShelter: Boolean(row.rain_shelter),
+    sortOrder: Number(row.sort_order),
+  };
+}
+
+const speciesColumns = `id, name, kind, summary, light_need, water_note, temp_note, humidity_note, summer_note, winter_note, hazard_note, toxic_note, problem_note, interval_days, summer_factor, winter_factor, temp_min, heat_sensitive, rain_shelter, sort_order`;
+
+export async function getSettings(): Promise<Settings> {
+  const result = await rows<Settings>("SELECT city, latitude, longitude FROM settings WHERE id = 1");
+  const row = result[0];
+  if (!row) throw new Error("数据库还没初始化");
+  return { city: row.city, latitude: Number(row.latitude), longitude: Number(row.longitude) };
+}
+
+export async function saveSettings(city: string, latitude: number, longitude: number) {
+  await pool().execute("UPDATE settings SET city = ?, latitude = ?, longitude = ? WHERE id = 1", [city, latitude, longitude]);
+}
+
+export async function listSpecies() {
+  const result = await rows<SpeciesRow>(`SELECT ${speciesColumns} FROM species ORDER BY sort_order`);
+  return result.map(mapSpecies);
+}
+
+export async function getSpecies(id: string) {
+  const result = await rows<SpeciesRow>(`SELECT ${speciesColumns} FROM species WHERE id = ?`, [id]);
+  return result[0] ? mapSpecies(result[0]) : null;
+}
+
+export async function listSpecimens() {
+  const result = await rows<SpecimenRow>(
+    `SELECT s.id AS specimen_id, s.nickname, s.location, s.tightness, s.created_at, ${speciesColumns.split(", ").map((column) => `sp.${column}`).join(", ")}
+     FROM specimens s JOIN species sp ON sp.id = s.species_id
+     ORDER BY s.created_at`,
+  );
+  return result.map(mapSpecimen);
+}
+
+export async function getSpecimen(id: string) {
+  const result = await rows<SpecimenRow>(
+    `SELECT s.id AS specimen_id, s.nickname, s.location, s.tightness, s.created_at, ${speciesColumns.split(", ").map((column) => `sp.${column}`).join(", ")}
+     FROM specimens s JOIN species sp ON sp.id = s.species_id
+     WHERE s.id = ?`,
+    [id],
+  );
+  return result[0] ? mapSpecimen(result[0]) : null;
+}
+
+function mapSpecimen(row: SpecimenRow): Specimen {
+  return {
+    id: row.specimen_id,
+    nickname: row.nickname,
+    location: row.location,
+    tightness: row.tightness,
+    createdOn: row.created_at.slice(0, 10),
+    species: mapSpecies(row),
+  };
+}
+
+export async function listEvents() {
+  const result = await rows<{ specimen_id: string; action: CareAction; happened_on: string; subject: string | null }>(
+    "SELECT specimen_id, action, happened_on, subject FROM care_events",
+  );
+  return result.map(mapEvent);
+}
+
+export async function listEventsFor(specimenId: string) {
+  const result = await rows<{ specimen_id: string; action: CareAction; happened_on: string; subject: string | null }>(
+    "SELECT specimen_id, action, happened_on, subject FROM care_events WHERE specimen_id = ? ORDER BY happened_on DESC, created_at DESC LIMIT 8",
+    [specimenId],
+  );
+  return result.map(mapEvent);
+}
+
+function mapEvent(row: { specimen_id: string; action: CareAction; happened_on: string; subject: string | null }): CareEvent {
+  return {
+    specimenId: row.specimen_id,
+    action: row.action,
+    happenedOn: String(row.happened_on).slice(0, 10),
+    subject: row.subject,
+  };
+}
+
+export async function addSpecimen(input: { speciesId: string; nickname: string; location: Location; tightness: Tightness }) {
+  await pool().execute(
+    "INSERT INTO specimens (id, species_id, nickname, location, tightness, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    [crypto.randomUUID(), input.speciesId, input.nickname, input.location, input.tightness, shanghaiStamp()],
+  );
+}
+
+export async function deleteSpecimen(id: string) {
+  await pool().execute("DELETE FROM specimens WHERE id = ?", [id]);
+}
+
+export async function addEvent(specimenId: string, action: CareAction, subject: string | null) {
+  await pool().execute(
+    "INSERT INTO care_events (id, specimen_id, action, subject, happened_on, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    [crypto.randomUUID(), specimenId, action, action === "snooze" ? subject : null, shanghaiStamp().slice(0, 10), shanghaiStamp()],
+  );
+}
+
+export async function readWeatherCache() {
+  const result = await rows<{ payload: WeatherSnapshot | string }>("SELECT payload FROM weather_cache WHERE id = 1");
+  const payload = result[0]?.payload;
+  if (!payload) return null;
+  return typeof payload === "string" ? (JSON.parse(payload) as WeatherSnapshot) : payload;
+}
+
+export async function writeWeatherCache(snapshot: WeatherSnapshot) {
+  await pool().execute(
+    `INSERT INTO weather_cache (id, payload, fetched_at) VALUES (1, ?, ?) AS new
+     ON DUPLICATE KEY UPDATE payload = new.payload, fetched_at = new.fetched_at`,
+    [JSON.stringify(snapshot), shanghaiStamp()],
+  );
+}

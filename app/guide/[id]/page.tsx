@@ -1,0 +1,42 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getSpecies } from "@/lib/db";
+
+export default async function SpeciesPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const species = await getSpecies(id);
+  if (!species) notFound();
+  const rows = [
+    ["一句话", species.summary],
+    ["光", species.lightNeed],
+    ["水", species.waterNote],
+    ["温度", species.tempNote],
+    ["湿度", species.humidityNote],
+    ["夏天", species.summerNote],
+    ["冬天", species.winterNote],
+    ["危险天气", species.hazardNote],
+    ["宠物", species.toxicNote],
+    ["常见问题的第一步", species.problemNote],
+  ];
+  return (
+    <main>
+      <header className="page-head">
+        <p className="kicker">
+          <Link href="/guide">图鉴</Link>
+        </p>
+        <h1>{species.name}</h1>
+      </header>
+      <section className="panel">
+        <dl>
+          {rows.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+      <p className="hint">这些是常见园艺区间，用来安排提醒，不能代替你看着盆土做的判断。</p>
+    </main>
+  );
+}

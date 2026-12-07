@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start -p 3001",
     "db:setup": "node scripts/setup-db.mjs",
-    "test": "node --experimental-strip-types --test lib/rules.test.ts"
+    "test": "node --import tsx --test lib/rules.test.ts"
   },
   "dependencies": {
     "mysql2": "3.15.3",
@@ -19,6 +19,7 @@
     "@types/node": "26.6.10",
     "@types/react": "19.3.2",
     "@types/react-dom": "19.3.0",
+    "tsx": "4.23.15",
     "typescript": "7.0.2"
   }
 }

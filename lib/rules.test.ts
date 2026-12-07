@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 import { buildCards, intervalFor } from "./rules.ts";
 import type { DayForecast, Specimen, Species } from "./types.ts";
 
+
 function species(overrides: Partial<Species> & Pick<Species, "id" | "kind">): Species {
   return {
     name: "测试",
